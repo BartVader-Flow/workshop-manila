@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QA Workshop Manila 2026 · Rail-Flow × Amihan Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rf-dark:   #0b3424;
+      --rf-mid:    #1a6e3c;
+      --rf-light:  #9dc291;
+      --am-dark:   #1C4485;
+      --am-mid:    #0056A7;
+      --am-light:  #4a9fe0;
+      --bg-base:   #070d16;
+      --bg-surface:#0c1520;
+      --text:      #f0f4f8;
+      --muted:     #8a9ab0;
+      --footer-h:  64px;
+      --header-h:  6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Progress bar ── */
+    #progressBar {
+      position: fixed;
+      top: 0; left: 0;
+      height: var(--header-h);
+      background: linear-gradient(90deg, var(--rf-mid) 0%, var(--am-mid) 100%);
+      transition: width 0.45s cubic-bezier(.4,0,.2,1);
+      z-index: 300;
+    }
+
+    /* ── Slide container ── */
+    #slidesContainer {
+      position: fixed;
+      top: var(--header-h);
+      left: 0; right: 0;
+      bottom: var(--footer-h);
+    }
+
+    /* ── Slides ── */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 56px 96px;
+      text-align: center;
+      opacity: 0;
+      transform: translateX(70px);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      pointer-events: none;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
+
+    /* ── Background variants ── */
+    .bg-welcome {
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(26,110,60,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,86,167,0.18) 0%, transparent 70%),
+        var(--bg-base);
+    }
+    .bg-agenda { background: var(--bg-surface); }
+
+    /* Activity headers */
+    .bg-h1 {
+      background: linear-gradient(135deg,
+        #020f2a 0%, #041e5c 40%, var(--am-mid) 100%);
+    }
+    .bg-h2 {
+      background: linear-gradient(135deg,
+        #020f08 0%, #06331a 40%, var(--rf-mid) 100%);
+    }
+    .bg-h3 {
+      background: linear-gradient(135deg,
+        #021428 0%, #03294d 40%, #025e8a 100%);
+    }
+    .bg-h4 {
+      background: linear-gradient(135deg,
+        #0a0418 0%, #1e0a45 40%, #3d1a90 100%);
+    }
+
+    /* Question slides — subtle tints */
+    .bg-q1  { background: radial-gradient(ellipse at 50% 40%, rgba(0,86,167,0.12) 0%, var(--bg-base) 65%); }
+    .bg-q2  { background: radial-gradient(ellipse at 50% 40%, rgba(26,110,60,0.12) 0%, var(--bg-base) 65%); }
+    .bg-q3  { background: radial-gradient(ellipse at 50% 40%, rgba(0,86,167,0.09) 0%, var(--bg-base) 65%); }
+    .bg-q4  { background: radial-gradient(ellipse at 50% 40%, rgba(61,26,144,0.15) 0%, var(--bg-base) 65%); }
+    .bg-break { background: radial-gradient(ellipse at 50% 40%, rgba(180,130,0,0.12) 0%, var(--bg-base) 65%); }
+    .bg-outro { background: var(--bg-base); }
+
+    /* ── Decorative top line on activity headers ── */
+    .deco-line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--rf-light), var(--am-light));
+      opacity: 0.5;
+    }
+
+    /* ── Typography ── */
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 16px;
+    }
+    .eyebrow.c1 { color: var(--am-light); opacity: 0.8; }
+    .eyebrow.c2 { color: var(--rf-light); opacity: 0.8; }
+    .eyebrow.c3 { color: var(--am-light); opacity: 0.8; }
+    .eyebrow.c4 { color: #b39ddb; opacity: 0.8; }
+
+    .main-title {
+      font-size: 3.8rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .subtitle {
+      font-size: 1.35rem;
+      font-weight: 400;
+      opacity: 0.65;
+      max-width: 680px;
+      line-height: 1.6;
+    }
+
+    /* ── Rule divider ── */
+    .title-rule {
+      width: 60px;
+      height: 3px;
+      border-radius: 2px;
+      margin: 0 auto 24px;
+      background: linear-gradient(90deg, var(--rf-light), var(--am-light));
+    }
+
+    /* ── Question layout ── */
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 36px;
+      border: 1px solid;
+    }
+    .qb-1 { border-color: rgba(74,159,224,0.4); color: var(--am-light); }
+    .qb-2 { border-color: rgba(157,194,145,0.4); color: var(--rf-light); }
+    .qb-3 { border-color: rgba(74,159,224,0.4); color: var(--am-light); }
+    .qb-4 { border-color: rgba(179,157,219,0.4); color: #b39ddb; }
+
+    .q-text {
+      font-size: 2.9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      max-width: 920px;
+      letter-spacing: -0.01em;
+    }
+    .q-hint {
+      font-size: 0.9rem;
+      opacity: 0.35;
+      margin-top: 32px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+
+    /* Colored spans */
+    .c1 { color: var(--am-light); }
+    .c2 { color: var(--rf-light); }
+    .c3 { color: #5dccb0; }
+    .c4 { color: #b39ddb; }
+    .cgold { color: #f0c040; }
+
+    /* ── Info box ── */
+    .info-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 28px 40px;
+      max-width: 740px;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      margin-top: 28px;
+      text-align: left;
+    }
+    .info-box .row { display: flex; align-items: flex-start; gap: 12px; padding: 4px 0; }
+
+    /* ── Agenda list ── */
+    .agenda-wrap {
+      text-align: left;
+      width: 100%;
+      max-width: 640px;
+    }
+    .a-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 1.1rem;
+    }
+    .a-row:last-child { border-bottom: none; }
+    .a-time {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 56px;
+      letter-spacing: 0.04em;
+    }
+    .a-act { font-weight: 500; }
+    .a-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-rf  { background: var(--rf-light); }
+    .dot-am  { background: var(--am-light); }
+    .dot-mix { background: linear-gradient(135deg, var(--rf-light), var(--am-light)); }
+    .dot-brk { background: #f0c040; }
+
+    /* ── Bullet list ── */
+    .bullet-list {
+      list-style: none;
+      text-align: left;
+      max-width: 680px;
+      width: 100%;
+    }
+    .bullet-list li {
+      padding: 10px 0 10px 28px;
+      font-size: 1.1rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.5;
+    }
+    .bullet-list li:last-child { border-bottom: none; }
+    .bullet-list li::before { content: '→'; position: absolute; left: 0; opacity: 0.35; }
+
+    /* ── Big emoji ── */
+    .big-emoji { font-size: 5rem; margin-bottom: 24px; line-height: 1; }
+
+    /* ── Welcome tag strip ── */
+    .tag-strip {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tag {
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .tag-rf { border-color: rgba(157,194,145,0.5); color: var(--rf-light); }
+    .tag-am { border-color: rgba(74,159,224,0.5); color: var(--am-light); }
+
+    /* ── Footer ── */
+    #footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--footer-h);
+      background: rgba(7,13,22,0.95);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 300;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .logo-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .logo-pill img {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+    }
+    /* Rail-Flow SVG is typically dark on white — invert for dark bg */
+    .logo-rf img  { filter: brightness(0) invert(1); }
+    /* Amihan logo might be colored — try to make it visible */
+    .logo-am img  { filter: brightness(0) invert(1); }
+
+    .logo-sep {
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding: 0 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.25);
+    }
+    .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+    #slideCounter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .footer-right {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+    #activityBadge {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Hackathon backgrounds ── */
+    .bg-hack {
+      background: linear-gradient(135deg, #010c1e 0%, #022050 50%, #043775 100%);
+    }
+    .bg-hack-q {
+      background: radial-gradient(ellipse at 50% 35%, rgba(10,70,160,0.18) 0%, var(--bg-base) 65%);
+    }
+
+    /* ── Challenge card grid ── */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      max-width: 900px;
+      width: 100%;
+      margin-top: 24px;
+    }
+    .challenge-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 22px 26px;
+      text-align: left;
+    }
+    .challenge-card.ca { border-left: 3px solid var(--rf-light); }
+    .challenge-card.cb { border-left: 3px solid var(--am-light); }
+    .challenge-card.cc { border-left: 3px solid #5dccb0; }
+    .challenge-card.cd { border-left: 3px solid #b39ddb; }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.63rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .tag-no-mcp { background: rgba(157,194,145,0.12); color: var(--rf-light); border: 1px solid rgba(157,194,145,0.3); }
+    .tag-mcp    { background: rgba(74,159,224,0.12);  color: var(--am-light); border: 1px solid rgba(74,159,224,0.3); }
+    .tag-free   { background: rgba(179,157,219,0.12); color: #b39ddb;         border: 1px solid rgba(179,157,219,0.3); }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 6px; }
+    .card-desc  { font-size: 0.85rem; opacity: 0.55; line-height: 1.5; }
+
+    /* ── Numbered steps ── */
+    .steps-list {
+      list-style: none;
+      text-align: left;
+      max-width: 700px;
+      width: 100%;
+      counter-reset: step-counter;
+    }
+    .steps-list li {
+      counter-increment: step-counter;
+      padding: 11px 0 11px 50px;
+      font-size: 1rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.5;
+    }
+    .steps-list li:last-child { border-bottom: none; }
+    .steps-list li::before {
+      content: counter(step-counter);
+      position: absolute; left: 0; top: 10px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(0,86,167,0.2);
+      border: 1px solid rgba(74,159,224,0.35);
+      color: var(--am-light);
+      font-size: 0.78rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Mini project pills ── */
+    .projects-mini {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 860px;
+      width: 100%;
+      margin-top: 20px;
+    }
+    .proj-pill {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 14px 18px;
+      text-align: left;
+    }
+    .proj-emoji { font-size: 1.4rem; margin-bottom: 6px; display: block; }
+    .proj-name  { font-size: 0.88rem; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+    .proj-owner { font-size: 0.72rem; opacity: 0.4; }
+
+    /* ── Two-column info boxes ── */
+    .col-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      max-width: 880px;
+      width: 100%;
+      margin-top: 22px;
+      text-align: left;
+    }
+    .col-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 12px;
+      padding: 20px 22px;
+    }
+    .col-title {
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      opacity: 0.4; margin-bottom: 12px;
+    }
+    .col-box ul { list-style: none; padding: 0; }
+    .col-box ul li {
+      font-size: 0.92rem;
+      padding: 5px 0 5px 20px;
+      position: relative; line-height: 1.45;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .col-box ul li:last-child { border-bottom: none; }
+    .col-box ul li::before { content: '→'; position: absolute; left: 0; opacity: 0.25; }
+
+    /* ── keyboard hint ── */
+    #kbHint {
+      position: fixed;
+      top: 20px; right: 24px;
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.06em;
+      z-index: 400;
+    }
+  </style>
+</head>
+<body>
+
+<div id="progressBar" style="width:0%"></div>
+<div id="kbHint">← → ARROW KEYS</div>
+<div id="slidesContainer"></div>
+
+<!-- Footer with logos + nav -->
+<div id="footer">
+
+  <!-- Left: Both logos -->
+  <div class="logo-group">
+    <div class="logo-pill logo-rf">
+      <img src="https://www.rail-flow.com/wp-content/uploads/2023/09/Rail-Flow-custom-navbar-logo.svg"
+           alt="Rail-Flow"
+           onerror="this.parentNode.innerHTML='<span style=\'font-size:0.8rem;font-weight:700;color:#9dc291;letter-spacing:0.05em\'>RAIL-FLOW</span>'">
+    </div>
+    <span class="logo-sep">×</span>
+    <div class="logo-pill logo-am">
+      <img src="https://amihansolutions.com/wp-content/uploads/2025/06/Layer-1.png"
+           alt="Amihan Solutions"
+           onerror="this.parentNode.innerHTML='<span style=\'font-size:0.8rem;font-weight:700;color:#4a9fe0;letter-spacing:0.05em\'>AMIHAN</span>'">
+    </div>
+  </div>
+
+  <!-- Center: nav + counter -->
+  <div class="footer-center">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)" title="Previous (←)">&#8592;</button>
+    <span id="slideCounter">1 / …</span>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)" title="Next (→)">&#8594;</button>
+  </div>
+
+  <!-- Right: activity label + date -->
+  <div class="footer-right">
+    <span id="activityBadge"></span>
+    QA Workshop · Manila · 2026
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SLIDE DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const slides = [
+
+  // ── WELCOME ──────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="eyebrow">Rail-Flow · Amihan Solutions · Manila 2026</div>
+      <div class="main-title">QA Workshop</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        Welcome to our first joint QA session.<br>
+        Before we work together, let's get to know each other.
+      </div>
+      <div class="tag-strip">
+        <div class="tag tag-rf">Rail-Flow GmbH</div>
+        <div class="tag tag-am">Amihan Solutions</div>
+        <div class="tag" style="border-color:rgba(255,255,255,0.2);color:rgba(255,255,255,0.5);">QA Team · Philippines</div>
+      </div>
+    `
+  },
+
+  // ── AGENDA ───────────────────────────────────────────────
+  {
+    bg: 'bg-agenda', badge: '',
+    html: `
+      <div class="eyebrow">Program Overview</div>
+      <div class="main-title" style="font-size:2.6rem;margin-bottom:28px;">Today's Agenda</div>
+      <div class="agenda-wrap">
+        <div class="a-row"><span class="a-time">09:00</span><div class="a-dot dot-mix"></div><span class="a-act">Welcome &amp; Kickoff</span></div>
+        <div class="a-row"><span class="a-time">09:10</span><div class="a-dot dot-am"></div><span class="a-act">Activity 1 — The Silent Line</span></div>
+        <div class="a-row"><span class="a-time">09:45</span><div class="a-dot dot-rf"></div><span class="a-act">Activity 2 — Human Bingo</span></div>
+        <div class="a-row"><span class="a-time">10:10</span><div class="a-dot dot-brk"></div><span class="a-act">Coffee Break</span></div>
+        <div class="a-row"><span class="a-time">10:25</span><div class="a-dot dot-am"></div><span class="a-act">Activity 3 — Who Am I? (Post-it)</span></div>
+        <div class="a-row"><span class="a-time">10:55</span><div class="a-dot dot-rf"></div><span class="a-act">Activity 4 — Two Truths, One Lie</span></div>
+        <div class="a-row"><span class="a-time">11:40</span><div class="a-dot dot-mix"></div><span class="a-act">Reflection &amp; Wrap-up</span></div>
+        <div class="a-row"><span class="a-time">12:00</span><div class="a-dot dot-brk"></div><span class="a-act">Lunch Break</span></div>
+        <div class="a-row"><span class="a-time">13:00</span><div class="a-dot dot-mix"></div><span class="a-act" style="font-weight:700;">QA Hackathon 🚀</span></div>
+      </div>
+    `
+  },
+
+  // ── ACT 1 HEADER ─────────────────────────────────────────
+  {
+    bg: 'bg-h1', badge: 'Activity 1 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">Activity 1 of 4 · 35 minutes</div>
+      <div class="main-title">The Silent Line</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Arrange yourselves in order — <strong style="color:var(--am-light)">without speaking.</strong>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q1', badge: 'Activity 1 · Silent Line',
+    html: `
+      <div class="eyebrow c1">Rules</div>
+      <div class="main-title" style="font-size:2.4rem;max-width:860px;margin:0 auto 28px;">
+        Form a line from <span class="c1">lowest to highest</span><br>— completely in silence.
+      </div>
+      <div class="info-box">
+        <div class="row">✅&nbsp; Use gestures, fingers, or show your phone screen</div>
+        <div class="row">✅&nbsp; Writing numbers in the air is allowed</div>
+        <div class="row">❌&nbsp; No talking — not a single word</div>
+        <div class="row">🔄&nbsp; A new criterion appears after each round</div>
+      </div>
+    `
+  },
+
+  // Silent Line Criteria 1–9
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 1 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 1 of 10</div>
+          <div class="q-text">Years of professional experience<br>in <span class="c1">software testing</span></div>
+          <div class="q-hint">Arrange from least → most &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 2 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 2 of 10</div>
+          <div class="q-text">Number of <span class="c1">different companies</span><br>you have worked at</div>
+          <div class="q-hint">Arrange from least → most &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 3 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 3 of 10</div>
+          <div class="q-text">How long have you been<br><span class="c1">with this company?</span></div>
+          <div class="q-hint">Shortest → longest &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 4 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 4 of 10</div>
+          <div class="q-text">Your <span class="c1">birthday</span><br><span style="font-size:1.8rem;font-weight:500;opacity:0.6;">day &amp; month only</span></div>
+          <div class="q-hint">January 1st → December 31st &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 5 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 5 of 10</div>
+          <div class="q-text">How far do you live<br>from <span class="c1">this venue?</span></div>
+          <div class="q-hint">Closest → furthest &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 6 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 6 of 10</div>
+          <div class="q-text">Number of <span class="c1">siblings</span><br>you have</div>
+          <div class="q-hint">Fewest → most &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 7 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 7 of 10</div>
+          <div class="q-text">What time did you<br><span class="c1">wake up</span> this morning?</div>
+          <div class="q-hint">Earliest → latest &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 8 / 9',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 8 of 10</div>
+          <div class="q-text">How many <span class="c1">countries</span><br>have you visited?</div>
+          <div class="q-hint">Fewest → most &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 9 / 10',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 9 of 10</div>
+          <div class="q-text">How many <span class="c1">apps</span><br>are on your phone right now?</div>
+          <div class="q-hint">Fewest → most &nbsp;·&nbsp; no talking</div>`
+  },
+  { bg:'bg-q1', badge:'Activity 1 · Silent Line · 10 / 10',
+    html:`<div class="q-badge qb-1">Silent Line &nbsp;·&nbsp; Criteria 10 of 10 &nbsp;💡</div>
+          <div class="q-text">How many <span class="c1">MCP services</span><br>do you have installed in Cursor?</div>
+          <div class="q-hint">Use fingers: 0 · 1 · 2 · 3+ &nbsp;·&nbsp; still no talking!</div>`
+  },
+
+  // ── ACT 2 HEADER ─────────────────────────────────────────
+  {
+    bg: 'bg-h2', badge: 'Activity 2 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c2">Activity 2 of 4 · 25 minutes</div>
+      <div class="main-title">Human Bingo</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Raise your hand if the statement <strong style="color:var(--rf-light)">applies to you.</strong>
+      </div>
+    `
+  },
+
+  // Bingo Statements
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have ever found a bug that<br><span class="c2">crashed the entire system.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you've had a bug report dismissed as<br><span class="c2">"Not a bug — it's a feature!"</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you prefer <span class="c2">manual testing</span><br>over automation.</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you discovered a critical production bug<br><span class="c2">in the middle of the night.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you've <span class="c2">accidentally broken something</span><br>while testing.</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text" style="font-size:2.4rem;">...a developer ever told you:<br><span class="c2">"It works on my machine!"</span> 😅</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you came here today<br>by <span class="c2">motorcycle or habal-habal.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you had <span class="c2">rice for breakfast</span><br>this morning.</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you speak <span class="c2">more than<br>two languages.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have <span class="c2">more than<br>three siblings.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have traveled<br><span class="c2">outside the Philippines.</span></div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you are more of a <span class="c2">night owl</span><br>than an early bird. 🦉</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo',
+    html:`<div class="q-badge qb-2">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have a <span class="c2">secret talent</span><br>completely unrelated to IT.</div>`
+  },
+
+  // ── HUMAN BINGO — MCP / AI ROUND ─────────────────────────
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo · 🤖 AI Round',
+    html:`<div class="q-badge qb-2" style="background:linear-gradient(135deg,var(--am-dark),var(--rf-mid));letter-spacing:0.04em;">🤖 &nbsp; AI &amp; MCP Round</div>
+          <div class="q-text" style="font-size:clamp(1rem,2vw,1.3rem);margin-bottom:0.6rem;color:var(--muted);">Let's find out where everyone stands<br>with Cursor AI and MCP services.</div>
+          <div class="q-hint">Keep your hand raised if it applies to you!</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo · 🤖 AI Round',
+    html:`<div class="q-badge qb-2" style="background:linear-gradient(135deg,var(--am-dark),var(--rf-mid));">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have <span class="c2">Atlassian&nbsp;MCP</span><br>installed in Cursor.</div>
+          <div class="q-hint">Jira &amp; Confluence access from within the editor</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo · 🤖 AI Round',
+    html:`<div class="q-badge qb-2" style="background:linear-gradient(135deg,var(--am-dark),var(--rf-mid));">Keep your hand up if... 🙋</div>
+          <div class="q-text">...you have used <span class="c2">Atlassian&nbsp;MCP</span><br>more than <em>once</em>.</div>
+          <div class="q-hint">Not just installed — actually fetched a ticket or page at least twice</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo · 🤖 AI Round',
+    html:`<div class="q-badge qb-2" style="background:linear-gradient(135deg,var(--am-dark),var(--rf-mid));">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have ever used<br><span class="c2">Playwright&nbsp;MCP</span> in Cursor.</div>
+          <div class="q-hint">Browser automation &amp; visual testing via AI agent</div>`
+  },
+  { bg:'bg-q2', badge:'Activity 2 · Human Bingo · 🤖 AI Round',
+    html:`<div class="q-badge qb-2" style="background:linear-gradient(135deg,var(--am-dark),var(--rf-mid));">Raise your hand if... 🙋</div>
+          <div class="q-text">...you have used Cursor&nbsp;AI<br>to write or improve a <span class="c2">test&nbsp;case</span>.</div>
+          <div class="q-hint">Any format counts — manual, automated, Gherkin, Excel …</div>`
+  },
+
+  // ── COFFEE BREAK ─────────────────────────────────────────
+  {
+    bg: 'bg-break', badge: '',
+    html: `
+      <div class="big-emoji">☕</div>
+      <div class="eyebrow" style="color:#f0c040;opacity:0.8;">Break</div>
+      <div class="main-title" style="color:#f0c040;">Coffee Break</div>
+      <div class="title-rule" style="background:#f0c040;opacity:0.4;"></div>
+      <div class="subtitle">15 minutes &nbsp;·&nbsp; Back at <strong>10:25</strong></div>
+    `
+  },
+
+  // ── ACT 3 HEADER ─────────────────────────────────────────
+  {
+    bg: 'bg-h3', badge: 'Activity 3 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c3">Activity 3 of 4 · 30 minutes</div>
+      <div class="main-title">Who Am I?</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Post-it Edition — <strong style="color:#5dccb0">anonymous facts, group guesses.</strong>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'Activity 3 · Who Am I?',
+    html: `
+      <div class="eyebrow c3">Instructions</div>
+      <div class="main-title" style="font-size:2.4rem;max-width:800px;margin:0 auto 28px;">
+        Write <span class="c3">5 things about yourself</span><br>on your Post-it.
+      </div>
+      <div class="info-box">
+        <div class="row">✏️&nbsp; No name on the card!</div>
+        <div class="row">🔀&nbsp; Cards are collected, shuffled, and read out loud</div>
+        <div class="row">🔍&nbsp; The group tries to guess who wrote each card</div>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'Activity 3 · Who Am I?',
+    html: `
+      <div class="eyebrow c3">Need inspiration?</div>
+      <div class="main-title" style="font-size:2rem;margin-bottom:28px;">Try writing about these:</div>
+      <ul class="bullet-list">
+        <li>Your favorite food 🍜</li>
+        <li>A secret talent</li>
+        <li>Your favorite movie or series</li>
+        <li>A country you really want to visit</li>
+        <li>What you do on weekends</li>
+        <li>Something most people don't know about you</li>
+        <li>Your most curious bug find ever 🐛</li>
+      </ul>
+      <div class="q-hint" style="margin-top:20px;">Take 5 minutes — no peeking at others!</div>
+    `
+  },
+
+  // ── ACT 4 HEADER ─────────────────────────────────────────
+  {
+    bg: 'bg-h4', badge: 'Activity 4 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c4">Activity 4 of 4 · 45 minutes</div>
+      <div class="main-title">Two Truths, One Lie</div>
+      <div class="title-rule" style="background:linear-gradient(90deg,#b39ddb,var(--am-light));"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Can the group <strong style="color:#b39ddb">catch your lie?</strong>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'Activity 4 · Two Truths, One Lie',
+    html: `
+      <div class="eyebrow c4">How it works</div>
+      <div class="main-title" style="font-size:2.4rem;max-width:880px;margin:0 auto 28px;">
+        Think of <span class="c4">2 true statements</span><br>and <span class="c4">1 convincing lie</span> about yourself.
+      </div>
+      <div class="info-box">
+        <div class="row">🗣️&nbsp; You read your three statements to the group</div>
+        <div class="row">🗳️&nbsp; Everyone votes: which one is the lie?</div>
+        <div class="row">😈&nbsp; The best liar wins!</div>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'Activity 4 · Two Truths, One Lie',
+    html: `
+      <div class="big-emoji">🤔</div>
+      <div class="eyebrow c4">Preparation</div>
+      <div class="main-title" style="font-size:2.8rem;">
+        Take <span class="c4">3 minutes</span> to prepare<br>your three statements.
+      </div>
+      <div class="subtitle" style="margin-top:20px;opacity:0.55;">Make your lie as believable as possible!</div>
+    `
+  },
+
+  // ── REFLECTION ───────────────────────────────────────────
+  {
+    bg: 'bg-break', badge: '',
+    html: `
+      <div class="eyebrow" style="color:rgba(255,255,255,0.4);">Morning Wrap-up</div>
+      <div class="main-title" style="color:#f0c040;">Reflection</div>
+      <div class="title-rule" style="background:#f0c040;opacity:0.4;"></div>
+      <div class="subtitle">
+        What surprised you most this morning?<br>
+        What do you have in common with the person next to you?
+      </div>
+    `
+  },
+
+  // ── LUNCH ────────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="big-emoji">🍽️</div>
+      <div class="eyebrow">Break</div>
+      <div class="main-title">Lunch Break</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">Back at <strong>13:00</strong> for the QA Hackathon.</div>
+    `
+  },
+
+  // ── HACKATHON HEADER ─────────────────────────────────────
+  {
+    bg: 'bg-hack', badge: 'QA Hackathon',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">Afternoon Session · 13:00</div>
+      <div class="main-title">QA Hackathon 🚀</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Your first AI quick win starts now.<br>
+        <span style="opacity:0.45;">No experience needed — just curiosity.</span>
+      </div>
+    `
+  },
+
+  // ── HACKATHON AGENDA ─────────────────────────────────────
+  {
+    bg: 'bg-agenda', badge: 'QA Hackathon',
+    html: `
+      <div class="eyebrow" style="color:var(--am-light);opacity:0.8;">QA Hackathon · Afternoon Plan</div>
+      <div class="main-title" style="font-size:2.4rem;margin-bottom:28px;">What's the Plan?</div>
+      <div class="agenda-wrap">
+        <div class="a-row"><span class="a-time">13:00</span><div class="a-dot dot-mix"></div><span class="a-act">Kickoff &amp; Demo — what your European colleagues built</span></div>
+        <div class="a-row"><span class="a-time">13:20</span><div class="a-dot dot-am"></div><span class="a-act">⚙️ Setup Phase — Cursor AI + Atlassian MCP</span></div>
+        <div class="a-row"><span class="a-time">13:50</span><div class="a-dot dot-rf"></div><span class="a-act">💡 Challenges — pick one and go!</span></div>
+        <div class="a-row"><span class="a-time">15:00</span><div class="a-dot dot-mix"></div><span class="a-act">🎤 Show &amp; Tell — share your result</span></div>
+        <div class="a-row"><span class="a-time">15:30</span><div class="a-dot dot-brk"></div><span class="a-act">💬 Reflection &amp; What's Next</span></div>
+      </div>
+    `
+  },
+
+  // ── KICKOFF: WHAT THE EUROPEAN TEAM BUILT ─────────────────
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Kickoff',
+    html: `
+      <div class="eyebrow c1">January Workshop — European Team Projects</div>
+      <div class="main-title" style="font-size:2.2rem;margin-bottom:22px;">What Your Colleagues<br>Have Already Built</div>
+      <div class="projects-mini">
+        <div class="proj-pill">
+          <span class="proj-emoji">🧪</span>
+          <div class="proj-name">Test Case Generator</div>
+          <div class="proj-owner">SpecQA Agent — from Jira stories</div>
+        </div>
+        <div class="proj-pill">
+          <span class="proj-emoji">🐛</span>
+          <div class="proj-name">Bug Ticket Agent</div>
+          <div class="proj-owner">API errors → structured Jira tickets</div>
+        </div>
+        <div class="proj-pill">
+          <span class="proj-emoji">🔍</span>
+          <div class="proj-name">Root Cause Analyzer</div>
+          <div class="proj-owner">JQL-based RCA reports from Jira</div>
+        </div>
+        <div class="proj-pill">
+          <span class="proj-emoji">🎭</span>
+          <div class="proj-name">APEX ID Analyzer</div>
+          <div class="proj-owner">Playwright MCP — detects fragile test IDs</div>
+        </div>
+        <div class="proj-pill">
+          <span class="proj-emoji">📋</span>
+          <div class="proj-name">Workload Assistant</div>
+          <div class="proj-owner">Prioritize your Jira backlog with AI</div>
+        </div>
+        <div class="proj-pill">
+          <span class="proj-emoji">📸</span>
+          <div class="proj-name">Documentation Agent</div>
+          <div class="proj-owner">Screenshots → Confluence docs</div>
+        </div>
+      </div>
+      <div class="q-hint" style="margin-top:18px;">Today is <strong>your</strong> turn — no project is too small to start.</div>
+    `
+  },
+
+  // ── SETUP PHASE HEADER ────────────────────────────────────
+  {
+    bg: 'bg-hack', badge: 'QA Hackathon · Setup',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">13:20 · 30 minutes</div>
+      <div class="main-title">⚙️ Setup Phase</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Let's make sure everyone is ready<br>before we start the challenges.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Setup',
+    html: `
+      <div class="eyebrow c1">What you need</div>
+      <div class="main-title" style="font-size:2.2rem;margin-bottom:26px;">Two Tools to Get Started</div>
+      <div class="info-box" style="max-width:780px;">
+        <div class="row" style="align-items:flex-start;gap:16px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <span style="font-size:1.8rem;">✅</span>
+          <div>
+            <div style="font-weight:600;font-size:1.1rem;margin-bottom:4px;">Cursor AI</div>
+            <div style="font-size:0.9rem;opacity:0.55;">Most of you already have this. If not — download at <strong style="color:var(--am-light);">cursor.com</strong></div>
+          </div>
+        </div>
+        <div class="row" style="align-items:flex-start;gap:16px;padding:14px 0;">
+          <span style="font-size:1.8rem;">🔧</span>
+          <div>
+            <div style="font-weight:600;font-size:1.1rem;margin-bottom:4px;">Atlassian MCP <span style="font-size:0.75rem;opacity:0.45;font-weight:400;">(for Challenges B &amp; C)</span></div>
+            <div style="font-size:0.9rem;opacity:0.55;">Not set up yet? See the next slide for step-by-step instructions.</div>
+          </div>
+        </div>
+      </div>
+      <div class="q-hint" style="margin-top:22px;">👥 Already have Atlassian MCP? Help the person next to you set it up — peer learning is the fastest way!</div>
+    `
+  },
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Setup · Atlassian MCP',
+    html: `
+      <div class="eyebrow c1">Installing Atlassian MCP in Cursor</div>
+      <div class="main-title" style="font-size:2rem;margin-bottom:26px;">Step-by-Step Setup</div>
+      <ol class="steps-list">
+        <li>Open <strong>Cursor</strong> and press <strong style="color:var(--am-light);">Cmd+Shift+P</strong> (Mac) or <strong style="color:var(--am-light);">Ctrl+Shift+P</strong> (Windows)</li>
+        <li>Type <strong style="color:var(--am-light);">"Open MCP Settings"</strong> and press Enter</li>
+        <li>Click <strong>+ Add MCP Server</strong> and search for <strong style="color:var(--am-light);">Atlassian</strong></li>
+        <li>Generate an API token at: <strong style="color:var(--am-light);">id.atlassian.net → Security → API tokens</strong></li>
+        <li>Enter your token and site URL: <strong style="color:var(--am-light);">rail-flow.atlassian.net</strong></li>
+        <li><strong>Restart Cursor</strong> — the MCP icon should now appear in the sidebar ✅</li>
+      </ol>
+      <div class="q-hint" style="margin-top:18px;">Not working? Start with <strong>Challenge A</strong> (no MCP needed) and set this up in the background.</div>
+    `
+  },
+
+  // ── CHALLENGES OVERVIEW ──────────────────────────────────
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Challenges',
+    html: `
+      <div class="eyebrow c1">13:50 → 15:00 · 70 minutes</div>
+      <div class="main-title" style="font-size:2.4rem;margin-bottom:22px;">Pick Your Challenge</div>
+      <div class="challenge-grid">
+        <div class="challenge-card ca">
+          <span class="card-tag tag-no-mcp">No MCP needed</span>
+          <div class="card-title">🅰 Test Cases from Excel</div>
+          <div class="card-desc">Turn high-level test cases into fully structured, detailed ones using Cursor AI.</div>
+        </div>
+        <div class="challenge-card cb">
+          <span class="card-tag tag-mcp">Atlassian MCP</span>
+          <div class="card-title">🅱 Bug Report from Jira</div>
+          <div class="card-desc">Fetch a Jira story and generate a structured bug ticket with reproduction steps.</div>
+        </div>
+        <div class="challenge-card cc">
+          <span class="card-tag tag-mcp">Atlassian MCP</span>
+          <div class="card-title">🅲 Confluence → Test Plan</div>
+          <div class="card-desc">Extract testable requirements from a Confluence page and create a test checklist.</div>
+        </div>
+        <div class="challenge-card cd">
+          <span class="card-tag tag-free">Your choice</span>
+          <div class="card-title">🅳 Open Challenge</div>
+          <div class="card-desc">Pick any manual task from your daily work and use AI to speed it up.</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ── CHALLENGE A ──────────────────────────────────────────
+  {
+    bg: 'bg-h2', badge: 'QA Hackathon · Challenge A',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c2">Challenge A · No MCP Required</div>
+      <div class="main-title">📄 Test Cases from Excel</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Turn raw test ideas into<br><strong style="color:var(--rf-light);">production-ready test cases</strong> — with Cursor AI.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q2', badge: 'QA Hackathon · Challenge A',
+    html: `
+      <div class="eyebrow c2">Challenge A · Instructions</div>
+      <div class="main-title" style="font-size:2rem;margin-bottom:20px;">Your Task</div>
+      <div class="col-info">
+        <div class="col-box">
+          <div class="col-title">📥 What you receive</div>
+          <ul>
+            <li>An Excel file with <strong>5 high-level test cases</strong></li>
+            <li>Each has a title and a short description only</li>
+            <li>No steps, no expected results yet</li>
+          </ul>
+        </div>
+        <div class="col-box">
+          <div class="col-title">🎯 Your goal</div>
+          <ul>
+            <li>Share the file with Cursor using <strong style="color:var(--rf-light);">@file</strong></li>
+            <li>Generate <strong>step-by-step test cases</strong> with: Preconditions, Steps, Expected Results</li>
+            <li>Make them complete enough for any QA to execute</li>
+            <li><strong>Bonus:</strong> Output as Xray-compatible CSV</li>
+          </ul>
+        </div>
+      </div>
+      <div class="q-hint" style="margin-top:18px;">💡 Starter prompt: <em>"Generate detailed test cases with preconditions, steps, and expected results for each item in this file."</em></div>
+    `
+  },
+
+  // ── CHALLENGE B ──────────────────────────────────────────
+  {
+    bg: 'bg-h1', badge: 'QA Hackathon · Challenge B',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">Challenge B · Atlassian MCP</div>
+      <div class="main-title">🐛 Bug Report from Jira</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Let AI write your<br><strong style="color:var(--am-light);">structured bug report</strong> — from a Jira story.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q1', badge: 'QA Hackathon · Challenge B',
+    html: `
+      <div class="eyebrow c1">Challenge B · Instructions</div>
+      <div class="main-title" style="font-size:2rem;margin-bottom:20px;">Your Task</div>
+      <div class="col-info">
+        <div class="col-box">
+          <div class="col-title">📥 What you receive</div>
+          <ul>
+            <li><strong>10 Jira story links</strong> — pick one that interests you</li>
+            <li>Each story has a description and acceptance criteria</li>
+            <li>Some may already have related bugs — that's fine!</li>
+          </ul>
+        </div>
+        <div class="col-box">
+          <div class="col-title">🎯 Your goal</div>
+          <ul>
+            <li>Ask Cursor to <strong style="color:var(--am-light);">fetch the story</strong> via Atlassian MCP</li>
+            <li>Generate a <strong>structured bug report</strong>: Title, Environment, Steps to Reproduce, Expected vs Actual</li>
+            <li><strong>Bonus:</strong> Ask Cursor to create the bug ticket directly in Jira</li>
+          </ul>
+        </div>
+      </div>
+      <div class="q-hint" style="margin-top:18px;">💡 Starter prompt: <em>"Fetch Jira story [LINK] and generate a detailed bug report with reproduction steps."</em></div>
+    `
+  },
+
+  // ── CHALLENGE C ──────────────────────────────────────────
+  {
+    bg: 'bg-h3', badge: 'QA Hackathon · Challenge C',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c3">Challenge C · Atlassian MCP</div>
+      <div class="main-title">📋 Confluence → Test Plan</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Extract what needs to be tested<br><strong style="color:#5dccb0;">directly from the specification.</strong>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'QA Hackathon · Challenge C',
+    html: `
+      <div class="eyebrow c3">Challenge C · Instructions</div>
+      <div class="main-title" style="font-size:2rem;margin-bottom:20px;">Your Task</div>
+      <div class="col-info">
+        <div class="col-box">
+          <div class="col-title">📥 What you receive</div>
+          <ul>
+            <li>A <strong>Confluence page URL</strong> — a feature specification</li>
+            <li>The page has functional requirements and acceptance criteria</li>
+            <li>No test plan exists for it yet</li>
+          </ul>
+        </div>
+        <div class="col-box">
+          <div class="col-title">🎯 Your goal</div>
+          <ul>
+            <li>Ask Cursor to <strong style="color:#5dccb0;">fetch the Confluence page</strong> via Atlassian MCP</li>
+            <li>Generate a <strong>prioritized test checklist</strong>: happy path, edge cases, negative tests</li>
+            <li><strong>Bonus:</strong> Expand the checklist into full test cases</li>
+          </ul>
+        </div>
+      </div>
+      <div class="q-hint" style="margin-top:18px;">💡 Starter prompt: <em>"Fetch this Confluence page and extract all testable requirements. Create a prioritized test checklist."</em></div>
+    `
+  },
+
+  // ── CHALLENGE D ──────────────────────────────────────────
+  {
+    bg: 'bg-h4', badge: 'QA Hackathon · Challenge D',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c4">Challenge D · Your Choice</div>
+      <div class="main-title">🔓 Open Challenge</div>
+      <div class="title-rule" style="background:linear-gradient(90deg,#b39ddb,var(--am-light));"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        What do you still do manually<br><strong style="color:#b39ddb;">that AI could help you with?</strong>
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'QA Hackathon · Challenge D',
+    html: `
+      <div class="eyebrow c4">Challenge D · Ideas to Get You Started</div>
+      <div class="main-title" style="font-size:1.9rem;margin-bottom:22px;">Pick Something From Your Daily Work</div>
+      <ul class="bullet-list" style="max-width:720px;">
+        <li><strong>Generate test data</strong> — describe a form or field spec, get valid &amp; invalid data sets</li>
+        <li><strong>Summarize a sprint</strong> — paste Jira ticket links, get release notes</li>
+        <li><strong>Write a bug escalation email</strong> — describe the issue, get a professional draft</li>
+        <li><strong>Prioritize your backlog</strong> — paste open tickets, ask AI to rank by impact</li>
+        <li><strong>Review a test case</strong> — paste a test, ask AI what's missing or unclear</li>
+        <li><strong>Your own idea!</strong> — any manual task you do regularly</li>
+      </ul>
+    `
+  },
+
+  // ── LET'S GO ─────────────────────────────────────────────
+  {
+    bg: 'bg-hack', badge: 'QA Hackathon · Start',
+    html: `
+      <div class="deco-line"></div>
+      <div class="big-emoji">🚀</div>
+      <div class="eyebrow c1">13:50 → 15:00</div>
+      <div class="main-title">Let's Go!</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        <strong style="color:var(--am-light);">70 minutes</strong> to explore, experiment, and surprise yourself.<br>
+        No wrong answers — this is your first AI quick win.
+      </div>
+      <div class="info-box" style="margin-top:26px;max-width:620px;">
+        <div class="row">👥&nbsp; Work in pairs if you prefer — learning together is faster</div>
+        <div class="row">🙋&nbsp; Raise your hand if you're stuck — we're here to help</div>
+        <div class="row">📸&nbsp; Save your result — you'll present it at 15:00</div>
+      </div>
+    `
+  },
+
+  // ── SHOW & TELL ───────────────────────────────────────────
+  {
+    bg: 'bg-hack', badge: 'QA Hackathon · Show & Tell',
+    html: `
+      <div class="deco-line"></div>
+      <div class="big-emoji">🎤</div>
+      <div class="eyebrow c1">15:00 → 15:30</div>
+      <div class="main-title">Show &amp; Tell</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        Each person gets <strong style="color:var(--am-light);">2–3 minutes</strong><br>to share their result with the group.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Show & Tell',
+    html: `
+      <div class="eyebrow c1">What to share</div>
+      <div class="main-title" style="font-size:2.2rem;margin-bottom:26px;">Three Questions</div>
+      <div class="info-box" style="max-width:740px;">
+        <div class="row" style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:1.1rem;">
+          <span style="font-size:1.5rem;margin-right:6px;">1️⃣</span> <strong>What did you try?</strong> — which challenge or task did you pick?
+        </div>
+        <div class="row" style="padding:14px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:1.1rem;">
+          <span style="font-size:1.5rem;margin-right:6px;">2️⃣</span> <strong>What surprised you?</strong> — one thing that worked better (or worse) than expected
+        </div>
+        <div class="row" style="padding:14px 0;font-size:1.1rem;">
+          <span style="font-size:1.5rem;margin-right:6px;">3️⃣</span> <strong>Would you use this again?</strong> — yes / no / maybe
+        </div>
+      </div>
+    `
+  },
+
+  // ── REFLECTION & WRAP-UP ─────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: 'QA Hackathon · Wrap-up',
+    html: `
+      <div class="eyebrow" style="opacity:0.45;">15:30 · Closing</div>
+      <div class="main-title">Reflection &amp; What's Next</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.6);">
+        You've taken your first step into AI-assisted QA.<br>
+        The European team started exactly like this.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-hack-q', badge: 'QA Hackathon · Wrap-up',
+    html: `
+      <div class="eyebrow c1">Your AI Journey Starts Here</div>
+      <div class="main-title" style="font-size:2.1rem;margin-bottom:22px;">What Comes Next</div>
+      <div class="col-info">
+        <div class="col-box">
+          <div class="col-title">🔁 Keep experimenting</div>
+          <ul>
+            <li>Use one challenge <strong>in real work this week</strong></li>
+            <li>Share what worked (or didn't) in the next review meeting</li>
+            <li>Help a teammate set up Atlassian MCP</li>
+          </ul>
+        </div>
+        <div class="col-box">
+          <div class="col-title">🌍 Stay connected</div>
+          <ul>
+            <li>Join the <strong>QA AI Projects</strong> space on Confluence</li>
+            <li>Watch what the European team presents in review meetings</li>
+            <li>Propose your own AI project — every colleague started with just one idea</li>
+          </ul>
+        </div>
+      </div>
+    `
+  },
+
+  // ── CLOSING ──────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="big-emoji">🙏</div>
+      <div class="main-title">Thank You!</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        Great work today — see you in the next review session.<br>
+        <span style="opacity:0.45;">QA Workshop · Manila · 2026</span>
+      </div>
+      <div class="tag-strip">
+        <div class="tag tag-rf">Rail-Flow GmbH</div>
+        <div class="tag tag-am">Amihan Solutions</div>
+      </div>
+    `
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+let current = 0;
+let animating = false;
+
+function renderSlide(idx) {
+  if (animating) return;
+  animating = true;
+
+  const container = document.getElementById('slidesContainer');
+  const total = slides.length;
+  const s = slides[idx];
+
+  // Animate out existing slide
+  const old = container.querySelector('.slide.active');
+  if (old) {
+    old.classList.add('exit');
+    old.classList.remove('active');
+    setTimeout(() => { if (old.parentNode) old.remove(); }, 380);
+  }
+
+  // Create new slide
+  const el = document.createElement('div');
+  el.className = `slide ${s.bg}`;
+  el.innerHTML = s.html;
+  container.appendChild(el);
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('active');
+    animating = false;
+  }));
+
+  // Progress
+  const pct = ((idx + 1) / total * 100).toFixed(1);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('slideCounter').textContent = `${idx + 1} / ${total}`;
+  document.getElementById('activityBadge').textContent = s.badge || '';
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === total - 1;
+}
+
+function go(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= slides.length || animating) return;
+  current = next;
+  renderSlide(current);
+}
+
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+  if (['ArrowLeft', 'ArrowUp'].includes(e.key))           { e.preventDefault(); go(-1); }
+});
+
+renderSlide(0);
+</script>
+</body>
+</html>
