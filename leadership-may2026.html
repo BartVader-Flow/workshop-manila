@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senior QA Leadership Workshop · Manila · 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rf-dark:   #0b3424;
+      --rf-mid:    #1a6e3c;
+      --rf-light:  #9dc291;
+      --am-dark:   #1C4485;
+      --am-mid:    #0056A7;
+      --am-light:  #4a9fe0;
+      --bg-base:   #070d16;
+      --bg-surface:#0c1520;
+      --text:      #f0f4f8;
+      --muted:     #8a9ab0;
+      --good:      #5dccb0;
+      --bad:       #e56b6b;
+      --warn:      #f0c040;
+      --footer-h:  64px;
+      --header-h:  6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Progress bar ── */
+    #progressBar {
+      position: fixed;
+      top: 0; left: 0;
+      height: var(--header-h);
+      background: linear-gradient(90deg, var(--rf-mid) 0%, var(--am-mid) 100%);
+      transition: width 0.45s cubic-bezier(.4,0,.2,1);
+      z-index: 300;
+    }
+
+    /* ── Slide container ── */
+    #slidesContainer {
+      position: fixed;
+      top: var(--header-h);
+      left: 0; right: 0;
+      bottom: var(--footer-h);
+    }
+
+    /* ── Slides ── */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 80px;
+      text-align: center;
+      opacity: 0;
+      transform: translateX(70px);
+      transition: opacity 0.38s ease, transform 0.38s ease;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-70px);
+    }
+
+    /* ── Background variants ── */
+    .bg-welcome {
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 50%, rgba(26,110,60,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,86,167,0.18) 0%, transparent 70%),
+        var(--bg-base);
+    }
+    .bg-agenda { background: var(--bg-surface); }
+    .bg-framing {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 35%, rgba(0,86,167,0.15) 0%, transparent 70%),
+        var(--bg-base);
+    }
+
+    /* Topic headers */
+    .bg-h1 { background: linear-gradient(135deg, #020f2a 0%, #041e5c 40%, var(--am-mid) 100%); }
+    .bg-h2 { background: linear-gradient(135deg, #020f08 0%, #06331a 40%, var(--rf-mid) 100%); }
+    .bg-h3 { background: linear-gradient(135deg, #021428 0%, #03294d 40%, #025e8a 100%); }
+    .bg-h4 { background: linear-gradient(135deg, #0a0418 0%, #1e0a45 40%, #3d1a90 100%); }
+
+    /* Scenario / Options / Reveal slides — subtle tints */
+    .bg-q1  { background: radial-gradient(ellipse at 50% 35%, rgba(0,86,167,0.12) 0%, var(--bg-base) 65%); }
+    .bg-q2  { background: radial-gradient(ellipse at 50% 35%, rgba(26,110,60,0.12) 0%, var(--bg-base) 65%); }
+    .bg-q3  { background: radial-gradient(ellipse at 50% 35%, rgba(0,86,167,0.09) 0%, var(--bg-base) 65%); }
+    .bg-q4  { background: radial-gradient(ellipse at 50% 35%, rgba(61,26,144,0.15) 0%, var(--bg-base) 65%); }
+    .bg-break { background: radial-gradient(ellipse at 50% 40%, rgba(180,130,0,0.12) 0%, var(--bg-base) 65%); }
+    .bg-placeholder {
+      background: linear-gradient(135deg, #0a1018 0%, #1a2030 50%, #0a1018 100%);
+    }
+    .bg-outro { background: var(--bg-base); }
+
+    /* ── Decorative top line ── */
+    .deco-line {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--rf-light), var(--am-light));
+      opacity: 0.5;
+    }
+
+    /* ── Typography ── */
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      opacity: 0.5;
+      margin-bottom: 16px;
+    }
+    .eyebrow.c1 { color: var(--am-light); opacity: 0.8; }
+    .eyebrow.c2 { color: var(--rf-light); opacity: 0.8; }
+    .eyebrow.c3 { color: #5dccb0; opacity: 0.8; }
+    .eyebrow.c4 { color: #b39ddb; opacity: 0.8; }
+
+    .main-title {
+      font-size: 3.6rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+    }
+    .subtitle {
+      font-size: 1.3rem;
+      font-weight: 400;
+      opacity: 0.7;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+
+    .title-rule {
+      width: 60px;
+      height: 3px;
+      border-radius: 2px;
+      margin: 0 auto 24px;
+      background: linear-gradient(90deg, var(--rf-light), var(--am-light));
+    }
+
+    /* ── Topic / question badges ── */
+    .q-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 28px;
+      border: 1px solid;
+    }
+    .qb-1 { border-color: rgba(74,159,224,0.4); color: var(--am-light); }
+    .qb-2 { border-color: rgba(157,194,145,0.4); color: var(--rf-light); }
+    .qb-3 { border-color: rgba(93,204,176,0.4); color: var(--good); }
+    .qb-4 { border-color: rgba(179,157,219,0.4); color: #b39ddb; }
+
+    .scenario-text {
+      font-size: 1.55rem;
+      font-weight: 500;
+      line-height: 1.45;
+      max-width: 920px;
+      letter-spacing: -0.005em;
+      opacity: 0.95;
+    }
+    .scenario-text code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-family: ui-monospace, monospace;
+    }
+    .scenario-question {
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.25;
+      max-width: 880px;
+      margin-top: 28px;
+      letter-spacing: -0.01em;
+    }
+    .q-hint {
+      font-size: 0.85rem;
+      opacity: 0.4;
+      margin-top: 28px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .think-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 18px 28px;
+      max-width: 660px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-top: 28px;
+      text-align: left;
+      opacity: 0.85;
+    }
+    .think-box .row { display: flex; align-items: flex-start; gap: 10px; padding: 4px 0; }
+
+    /* ── Colored spans ── */
+    .c1 { color: var(--am-light); }
+    .c2 { color: var(--rf-light); }
+    .c3 { color: var(--good); }
+    .c4 { color: #b39ddb; }
+    .cgold { color: var(--warn); }
+    .cgood { color: var(--good); }
+    .cbad  { color: var(--bad); }
+
+    /* ── Options grid ── */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 1020px;
+      width: 100%;
+      margin-top: 14px;
+    }
+    .option-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 18px 22px;
+      text-align: left;
+      display: flex;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+    .option-card:hover { border-color: rgba(255,255,255,0.18); }
+    .opt-letter {
+      font-size: 1.35rem;
+      font-weight: 800;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--text);
+    }
+    .opt-text {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+
+    /* ── Reveal markers ── */
+    .option-card.correct {
+      background: rgba(93,204,176,0.10);
+      border-color: rgba(93,204,176,0.55);
+      box-shadow: 0 0 0 1px rgba(93,204,176,0.25), 0 8px 24px -10px rgba(93,204,176,0.4);
+    }
+    .option-card.correct .opt-letter {
+      background: rgba(93,204,176,0.18);
+      border-color: rgba(93,204,176,0.55);
+      color: var(--good);
+    }
+    .option-card.tempting {
+      background: rgba(240,192,64,0.07);
+      border-color: rgba(240,192,64,0.45);
+    }
+    .option-card.tempting .opt-letter {
+      background: rgba(240,192,64,0.14);
+      border-color: rgba(240,192,64,0.45);
+      color: var(--warn);
+    }
+    .option-card.wrong {
+      opacity: 0.6;
+    }
+    .opt-verdict {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .opt-verdict.v-correct  { color: var(--good); }
+    .opt-verdict.v-tempting { color: var(--warn); }
+    .opt-verdict.v-wrong    { color: var(--bad); opacity: 0.7; }
+    .opt-rationale {
+      font-size: 0.85rem;
+      opacity: 0.75;
+      margin-top: 6px;
+      line-height: 1.5;
+      font-style: italic;
+    }
+
+    /* ── Reveal headline ── */
+    .reveal-headline {
+      font-size: 1rem;
+      font-weight: 600;
+      max-width: 860px;
+      margin: 12px auto 18px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background: rgba(93,204,176,0.08);
+      border: 1px solid rgba(93,204,176,0.25);
+      color: var(--good);
+      letter-spacing: 0.02em;
+    }
+    .reveal-headline.warning {
+      background: rgba(240,192,64,0.08);
+      border-color: rgba(240,192,64,0.30);
+      color: var(--warn);
+    }
+    .reveal-insight {
+      font-size: 0.9rem;
+      max-width: 860px;
+      margin: 16px auto 0;
+      padding: 14px 22px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--am-light);
+      text-align: left;
+      line-height: 1.55;
+      opacity: 0.92;
+    }
+    .reveal-insight.real-world {
+      border-left-color: var(--warn);
+      background: rgba(240,192,64,0.05);
+    }
+
+    /* ── Cron table inside scenario ── */
+    .cron-table {
+      width: 100%;
+      max-width: 760px;
+      margin: 18px auto 4px;
+      border-collapse: collapse;
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 0.78rem;
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .cron-table th, .cron-table td {
+      padding: 6px 10px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .cron-table thead th {
+      background: rgba(74,159,224,0.12);
+      color: var(--am-light);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+    }
+    .cron-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+    .cron-table tbody td:nth-child(2) { color: var(--rf-light); }
+    .cron-table tbody td:nth-child(3) { color: var(--am-light); opacity: 0.85; }
+    .cron-table tbody td:last-child  { color: var(--good); opacity: 0.9; }
+
+    /* ── Quote block (for Teams quotes) ── */
+    .quote-block {
+      max-width: 780px;
+      margin: 14px auto;
+      padding: 14px 22px 14px 22px;
+      background: rgba(74,159,224,0.05);
+      border-left: 3px solid var(--am-light);
+      border-radius: 6px;
+      font-size: 1rem;
+      font-style: italic;
+      line-height: 1.5;
+      text-align: left;
+      opacity: 0.95;
+    }
+    .quote-block .speaker {
+      display: block;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--am-light);
+      opacity: 0.75;
+      margin-bottom: 6px;
+    }
+    .quote-block.green { border-left-color: var(--rf-light); background: rgba(157,194,145,0.05); }
+    .quote-block.green .speaker { color: var(--rf-light); }
+
+    /* ── Schedule comparison (OLD vs NEW side by side) ── */
+    .schedule-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 980px;
+      margin: 14px auto 6px;
+    }
+    .schedule-card {
+      background: rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .schedule-card.old   { border-top: 3px solid var(--text-dim); }
+    .schedule-card.new   { border-top: 3px solid var(--warn); }
+    .schedule-label {
+      padding: 5px 10px;
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.04);
+    }
+    .schedule-card.old .schedule-label { color: var(--text-dim); }
+    .schedule-card.new .schedule-label { color: var(--warn); background: rgba(240,192,64,0.06); }
+    .schedule-card .cron-table {
+      width: 100%;
+      max-width: none;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      font-size: 0.68rem;
+      background: transparent;
+    }
+    .schedule-card .cron-table th, .schedule-card .cron-table td {
+      padding: 4px 8px;
+    }
+    .missing-cell {
+      color: var(--bad);
+      opacity: 0.8;
+      font-style: italic;
+    }
+
+    /* ── Agenda ── */
+    .agenda-wrap {
+      text-align: left;
+      width: 100%;
+      max-width: 740px;
+    }
+    .a-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 1.02rem;
+    }
+    .a-row:last-child { border-bottom: none; }
+    .a-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 64px;
+      letter-spacing: 0.04em;
+    }
+    .a-act { font-weight: 500; }
+    .a-act.dim { opacity: 0.5; }
+    .a-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-rf  { background: var(--rf-light); }
+    .dot-am  { background: var(--am-light); }
+    .dot-tl  { background: var(--good); }
+    .dot-pp  { background: #b39ddb; }
+    .dot-mix { background: linear-gradient(135deg, var(--rf-light), var(--am-light)); }
+    .dot-brk { background: var(--warn); }
+    .dot-q   { background: var(--muted); }
+
+    /* ── Bullet list ── */
+    .bullet-list {
+      list-style: none;
+      text-align: left;
+      max-width: 720px;
+      width: 100%;
+    }
+    .bullet-list li {
+      padding: 9px 0 9px 28px;
+      font-size: 1.05rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.5;
+    }
+    .bullet-list li:last-child { border-bottom: none; }
+    .bullet-list li::before { content: '→'; position: absolute; left: 0; opacity: 0.35; }
+
+    /* ── Big emoji ── */
+    .big-emoji { font-size: 4.5rem; margin-bottom: 20px; line-height: 1; }
+
+    /* ── Welcome tag strip ── */
+    .tag-strip {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tag {
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid;
+    }
+    .tag-rf { border-color: rgba(157,194,145,0.5); color: var(--rf-light); }
+    .tag-am { border-color: rgba(74,159,224,0.5); color: var(--am-light); }
+
+    /* ── 4-O Framework grid ── */
+    .four-o-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      max-width: 1000px;
+      width: 100%;
+      margin-top: 24px;
+    }
+    .o-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 20px 18px;
+      text-align: left;
+    }
+    .o-card.o1 { border-top: 3px solid var(--am-light); }
+    .o-card.o2 { border-top: 3px solid var(--rf-light); }
+    .o-card.o3 { border-top: 3px solid var(--good); }
+    .o-card.o4 { border-top: 3px solid #b39ddb; }
+    .o-letter {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.5;
+      margin-bottom: 6px;
+    }
+    .o-name {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .o-desc {
+      font-size: 0.84rem;
+      opacity: 0.75;
+      line-height: 1.5;
+    }
+
+    /* ── Footer ── */
+    #footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--footer-h);
+      background: rgba(7,13,22,0.95);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      z-index: 300;
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+    .logo-pill {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .logo-pill img {
+      height: 24px;
+      width: auto;
+      object-fit: contain;
+    }
+    .logo-rf img { filter: brightness(0) invert(1); }
+    .logo-am img { filter: brightness(0) invert(1); }
+
+    .logo-sep {
+      font-size: 0.65rem;
+      color: var(--muted);
+      padding: 0 10px;
+      letter-spacing: 0.05em;
+    }
+
+    .footer-center {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.25);
+    }
+    .nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+
+    #slideCounter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .footer-right {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: right;
+      line-height: 1.4;
+      letter-spacing: 0.02em;
+    }
+    #activityBadge {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── keyboard hint ── */
+    #kbHint {
+      position: fixed;
+      top: 20px; right: 24px;
+      font-size: 0.62rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.06em;
+      z-index: 400;
+    }
+
+    /* ── Commitment list ── */
+    .commit-list {
+      list-style: none;
+      text-align: left;
+      max-width: 800px;
+      width: 100%;
+    }
+    .commit-list li {
+      padding: 13px 0 13px 44px;
+      font-size: 0.98rem;
+      position: relative;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.55;
+    }
+    .commit-list li:last-child { border-bottom: none; }
+    .commit-list li::before {
+      content: '☐';
+      position: absolute; left: 8px; top: 11px;
+      font-size: 1.2rem;
+      color: var(--am-light);
+      opacity: 0.7;
+    }
+
+    /* ── Project pill (for context badges) ── */
+    .proj-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: rgba(74,159,224,0.12);
+      color: var(--am-light);
+      border: 1px solid rgba(74,159,224,0.3);
+      margin-right: 6px;
+    }
+    .proj-pill.rtms { background: rgba(157,194,145,0.12); color: var(--rf-light); border-color: rgba(157,194,145,0.3); }
+    .proj-pill.cp   { background: rgba(179,157,219,0.12); color: #b39ddb; border-color: rgba(179,157,219,0.3); }
+    .proj-pill.tms  { background: rgba(93,204,176,0.12); color: var(--good); border-color: rgba(93,204,176,0.3); }
+
+    /* ── QATA: Pyramid visualisation ── */
+    .bg-qata-open {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 30%, rgba(0,86,167,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 50% at 50% 80%, rgba(26,110,60,0.15) 0%, transparent 70%),
+        var(--bg-base);
+    }
+    .bg-qata-pyramid {
+      background:
+        radial-gradient(ellipse 80% 60% at 25% 50%, rgba(229,107,107,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 80% 60% at 75% 50%, rgba(93,204,176,0.07) 0%, transparent 70%),
+        var(--bg-base);
+    }
+
+    .pyramid-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 18px auto 0;
+      align-items: start;
+    }
+    .pyramid-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .pyramid-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 5px 16px;
+      border-radius: 14px;
+      border: 1px solid;
+    }
+    .pyramid-label.today  { color: var(--bad);  background: rgba(229,107,107,0.10); border-color: rgba(229,107,107,0.40); }
+    .pyramid-label.target { color: var(--good); background: rgba(93,204,176,0.10);  border-color: rgba(93,204,176,0.40); }
+
+    .pyramid-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+      align-items: center;
+    }
+    .pyramid-row {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+    .layer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 5px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      transition: transform 0.18s ease;
+    }
+    .layer:hover { transform: translateY(-1px); }
+    .layer .lname { opacity: 0.92; }
+    .layer .lpct {
+      font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      opacity: 0.70;
+    }
+    .layer.bad-strong  { background: rgba(229,107,107,0.20); border-color: rgba(229,107,107,0.50); }
+    .layer.bad-mild    { background: rgba(229,107,107,0.10); border-color: rgba(229,107,107,0.30); }
+    .layer.good-strong { background: rgba(93,204,176,0.20);  border-color: rgba(93,204,176,0.50); }
+    .layer.good-mild   { background: rgba(93,204,176,0.10);  border-color: rgba(93,204,176,0.30); }
+    .layer.neutral     { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+
+    .pyramid-foot {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-style: italic;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+    .pyramid-foot.bad  { color: var(--bad);  opacity: 0.85; }
+    .pyramid-foot.good { color: var(--good); opacity: 0.85; }
+
+    /* Side-by-side caption strip below the two pyramids */
+    .pyramid-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      max-width: 1180px;
+      margin: 28px auto 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .pyramid-arrow .arrow-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--bad), var(--warn), var(--good));
+      opacity: 0.5;
+      max-width: 240px;
+    }
+    .pyramid-arrow .arrow-text {
+      font-size: 0.72rem;
+      color: var(--text);
+      opacity: 0.85;
+    }
+
+    /* QATA framing — large quote / decision box */
+    .decision-box {
+      max-width: 880px;
+      margin: 28px auto 0;
+      padding: 24px 32px;
+      background: rgba(74,159,224,0.06);
+      border: 1px solid rgba(74,159,224,0.30);
+      border-radius: 14px;
+      text-align: left;
+    }
+    .decision-box .db-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--am-light);
+      opacity: 0.85;
+      margin-bottom: 10px;
+    }
+    .decision-box .db-old {
+      font-size: 1.05rem;
+      line-height: 1.5;
+      opacity: 0.6;
+      text-decoration: line-through;
+      text-decoration-color: rgba(229,107,107,0.6);
+      margin-bottom: 14px;
+    }
+    .decision-box .db-new {
+      font-size: 1.2rem;
+      line-height: 1.5;
+      font-weight: 600;
+      color: var(--good);
+    }
+
+    /* Bridge cards (morning → afternoon) */
+    .bridge-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 28px;
+      max-width: 1080px;
+      width: 100%;
+      margin: 20px auto 0;
+      align-items: stretch;
+    }
+    .bridge-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 22px 24px;
+      text-align: left;
+    }
+    .bridge-card.morning  { border-top: 3px solid var(--am-light); }
+    .bridge-card.afternoon { border-top: 3px solid var(--rf-light); }
+    .bridge-card .bc-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 10px;
+    }
+    .bridge-card.morning .bc-eyebrow  { color: var(--am-light); }
+    .bridge-card.afternoon .bc-eyebrow { color: var(--rf-light); }
+    .bridge-card .bc-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .bridge-card .bc-body {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      opacity: 0.85;
+    }
+    .bridge-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      opacity: 0.4;
+    }
+
+    /* 3-card "story-grid" (Where we are · Where we lack · Where we go together) */
+    .story-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 1140px;
+      width: 100%;
+      margin: 24px auto 0;
+      align-items: stretch;
+    }
+    .story-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 22px 24px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+    .story-card.have   { border-top: 3px solid var(--rf-light); }
+    .story-card.gap    { border-top: 3px solid var(--warn); }
+    .story-card.invite { border-top: 3px solid var(--am-light); }
+    .story-card .sc-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.65;
+      margin-bottom: 10px;
+    }
+    .story-card.have   .sc-eyebrow { color: var(--rf-light); }
+    .story-card.gap    .sc-eyebrow { color: var(--warn); }
+    .story-card.invite .sc-eyebrow { color: var(--am-light); }
+    .story-card .sc-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+    .story-card .sc-body {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      opacity: 0.88;
+    }
+    .story-card .sc-body em { opacity: 0.75; }
+
+    /* 7-pillar overview grid (3 + 3 + 1 spanning) */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 18px auto 0;
+    }
+    .pillar-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: left;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .pillar-card:hover { border-color: rgba(255,255,255,0.20); transform: translateY(-1px); }
+    .pillar-card .pnum {
+      font-size: 1.35rem;
+      font-weight: 800;
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: -0.02em;
+    }
+    .pillar-card .pbody { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .pillar-card .pname {
+      font-size: 0.93rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .pillar-card .pdesc {
+      font-size: 0.78rem;
+      opacity: 0.72;
+      line-height: 1.4;
+    }
+    .pillar-card.span-3 {
+      grid-column: span 3;
+      background: rgba(74,159,224,0.06);
+      border-color: rgba(74,159,224,0.30);
+    }
+    .pillar-card.p1 .pnum { color: var(--am-light); border-color: rgba(74,159,224,0.50); }
+    .pillar-card.p2 .pnum { color: var(--rf-light); border-color: rgba(157,194,145,0.50); }
+    .pillar-card.p3 .pnum { color: var(--good);     border-color: rgba(93,204,176,0.50); }
+    .pillar-card.p4 .pnum { color: #b39ddb;         border-color: rgba(179,157,219,0.50); }
+    .pillar-card.p5 .pnum { color: var(--warn);     border-color: rgba(240,192,64,0.50); }
+    .pillar-card.p6 .pnum { color: #4a9fe0;         border-color: rgba(74,159,224,0.40); }
+    .pillar-card.p7 .pnum { background: rgba(74,159,224,0.18); border-color: rgba(74,159,224,0.45); color: var(--am-light); }
+
+    /* Discussion-opener question block */
+    .discuss-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      max-width: 1080px;
+      width: 100%;
+      margin: 22px auto 0;
+    }
+    .discuss-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-left: 3px solid var(--am-light);
+      border-radius: 10px;
+      padding: 18px 20px;
+      text-align: left;
+    }
+    .discuss-card .dq-num {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--am-light);
+      opacity: 0.85;
+      margin-bottom: 10px;
+    }
+    .discuss-card .dq-text {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+<div id="progressBar" style="width:0%"></div>
+<div id="kbHint">← → ARROW KEYS</div>
+<div id="slidesContainer"></div>
+
+<!-- Footer with logos + nav -->
+<div id="footer">
+
+  <div class="logo-group">
+    <div class="logo-pill logo-rf">
+      <img src="https://www.rail-flow.com/wp-content/uploads/2023/09/Rail-Flow-custom-navbar-logo.svg"
+           alt="Rail-Flow"
+           onerror="this.parentNode.innerHTML='<span style=\'font-size:0.8rem;font-weight:700;color:#9dc291;letter-spacing:0.05em\'>RAIL-FLOW</span>'">
+    </div>
+    <span class="logo-sep">×</span>
+    <div class="logo-pill logo-am">
+      <img src="https://amihansolutions.com/wp-content/uploads/2025/06/Layer-1.png"
+           alt="Amihan Solutions"
+           onerror="this.parentNode.innerHTML='<span style=\'font-size:0.8rem;font-weight:700;color:#4a9fe0;letter-spacing:0.05em\'>AMIHAN</span>'">
+    </div>
+  </div>
+
+  <div class="footer-center">
+    <button class="nav-btn" id="prevBtn" onclick="go(-1)" title="Previous (←)">&#8592;</button>
+    <span id="slideCounter">1 / …</span>
+    <button class="nav-btn" id="nextBtn" onclick="go(1)" title="Next (→)">&#8594;</button>
+  </div>
+
+  <div class="footer-right">
+    <span id="activityBadge"></span>
+    Senior QA Leadership · Manila · 2026
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SLIDE DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const slides = [
+
+  // ────────────────────────────────────────────────────────
+  // WELCOME
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="eyebrow">Hotel Admiral MGallery · Manila-Malate · 4 May 2026</div>
+      <div class="main-title">Senior QA Leadership</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        A focused half-day session for our two<br>
+        Senior QA &amp; Test Engineers (Integration &amp; Automation).
+      </div>
+      <div class="tag-strip">
+        <div class="tag tag-am">Glenn Gomez</div>
+        <div class="tag tag-am">Ronel Geronimo</div>
+        <div class="tag tag-rf">Bart Gilissen — Senior QA Manager</div>
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // AGENDA
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-agenda', badge: '',
+    html: `
+      <div class="eyebrow">Program Overview</div>
+      <div class="main-title" style="font-size:2.4rem;margin-bottom:24px;">Today's Agenda</div>
+      <div class="agenda-wrap">
+        <div class="a-row"><span class="a-time">09:00</span><div class="a-dot dot-mix"></div><span class="a-act">Welcome &amp; Framing — From Doer to Owner</span></div>
+        <div class="a-row"><span class="a-time">09:15</span><div class="a-dot dot-am"></div><span class="a-act">Topic 1 — Ownership Pre-Action: The Server Timing Decision</span></div>
+        <div class="a-row"><span class="a-time">09:55</span><div class="a-dot dot-rf"></div><span class="a-act">Topic 2 — Ownership Post-Action: Monday Morning, 9:00 AM</span></div>
+        <div class="a-row"><span class="a-time">10:25</span><div class="a-dot dot-brk"></div><span class="a-act">Coffee Break</span></div>
+        <div class="a-row"><span class="a-time">10:40</span><div class="a-dot dot-tl"></div><span class="a-act">Topic 3 — Outcome Communication: The Page Nobody Read</span></div>
+        <div class="a-row"><span class="a-time">11:20</span><div class="a-dot dot-pp"></div><span class="a-act">Topic 4 — Mentoring: The Junior Who Repeats</span></div>
+        <div class="a-row"><span class="a-time">11:50</span><div class="a-dot dot-mix"></div><span class="a-act">Morning Wrap-up &amp; 30-Day Commitments</span></div>
+        <div class="a-row"><span class="a-time">12:00</span><div class="a-dot dot-brk"></div><span class="a-act">Lunch Break (30 min)</span></div>
+        <div class="a-row"><span class="a-time">12:30</span><div class="a-dot dot-mix"></div><span class="a-act">QATA Masterplan — strategic briefing &amp; the seven pillars</span></div>
+        <div class="a-row"><span class="a-time">14:30</span><div class="a-dot dot-brk"></div><span class="a-act">Coffee Break</span></div>
+        <div class="a-row"><span class="a-time">14:45</span><div class="a-dot dot-mix"></div><span class="a-act">QATA Masterplan — deeper conversation (depending on direction we agree)</span></div>
+        <div class="a-row"><span class="a-time">17:00</span><div class="a-dot dot-brk"></div><span class="a-act">Dinner snacks · Executive Lounge</span></div>
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // FRAMING
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-framing', badge: 'Framing',
+    html: `
+      <div class="eyebrow">Why we are here this morning</div>
+      <div class="main-title" style="font-size:2.8rem;margin-bottom:18px;">From <span class="cgold">Doer</span> to <span class="c2">Owner</span></div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="max-width:840px;">
+        You were both hired as <strong>Senior</strong> Engineers — not because we needed two more
+        people who execute tasks, but because we need <span class="c2">multipliers</span>:
+        people who own outcomes, steer the team, and surface problems before they reach me.
+      </div>
+      <div class="reveal-insight" style="max-width:820px;margin-top:26px;border-left-color:var(--warn);background:rgba(240,192,64,0.06);">
+        <strong>Two disciplines · One job:</strong> &nbsp;Senior <em>Leadership</em> and Senior <em>QA Attitude</em> are not separate things. The same instinct that makes you double-check a junior's test case must make you double-check your own configuration change. <strong>Verification is not extra work — it is the work.</strong>
+      </div>
+      <div class="think-box" style="margin-top:22px;max-width:780px;">
+        <div class="row">🎯&nbsp; This morning is about one shift in mindset — and the daily behaviors that come with it.</div>
+        <div class="row">🗣️&nbsp; Format: I present a real situation. You discuss first. Then we look at options. Then the answer.</div>
+        <div class="row">🤝&nbsp; No wrong answers in discussion — only learning moments. Some scenarios are taken directly from real events.</div>
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // 4-O FRAMEWORK
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-framing', badge: 'Framing',
+    html: `
+      <div class="eyebrow">A simple model for today</div>
+      <div class="main-title" style="font-size:2.4rem;margin-bottom:8px;">The 4 O's of Senior Leadership</div>
+      <div class="subtitle" style="font-size:1rem;opacity:0.6;">Keep these in mind as we go through the scenarios.</div>
+      <div class="four-o-grid">
+        <div class="o-card o1">
+          <div class="o-letter">O1</div>
+          <div class="o-name">Ownership + Verification</div>
+          <div class="o-desc">A senior owns an <strong>outcome</strong>, not a task — and <strong>QAs their own changes</strong>. "PTM tests run on time and pass" is the outcome — not "I edited the cron."</div>
+        </div>
+        <div class="o-card o2">
+          <div class="o-letter">O2</div>
+          <div class="o-name">Observation</div>
+          <div class="o-desc">A senior <strong>sees problems first</strong>. Dashboard, CI logs, weekly health metrics — proactive, not reactive.</div>
+        </div>
+        <div class="o-card o3">
+          <div class="o-letter">O3</div>
+          <div class="o-name">Orchestration</div>
+          <div class="o-desc">A senior <strong>multiplies through others</strong>. Coaches juniors instead of solving for them. Doesn't take the keyboard.</div>
+        </div>
+        <div class="o-card o4">
+          <div class="o-letter">O4</div>
+          <div class="o-name">Outcome Communication</div>
+          <div class="o-desc">A Teams message is not work. Real communication = <strong>fact + meaning + action + ask</strong>. Closed when behavior changes.</div>
+        </div>
+      </div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // TOPIC 1 — OWNERSHIP + VERIFICATION (The Webhook Schedule Change)
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-h1', badge: 'Topic 1 of 4 · Part 1 of 2',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">Topic 1 · Ownership + QA Attitude · 40 min</div>
+      <div class="main-title">The Webhook Schedule Change</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.7);">
+        A scenario about <strong style="color:var(--am-light);">verifying your own changes</strong> —<br>
+        a Senior QA who skips verification is not a Senior.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q1', badge: 'Topic 1 · Scenario',
+    html: `
+      <div class="q-badge qb-1">Scenario · Real Teams message · 24 April 2026</div>
+      <div class="scenario-text" style="font-size:1rem;max-width:920px;margin-bottom:6px;">
+        Nine days ago, a Senior on the team posted this in Teams:
+      </div>
+      <div class="quote-block green" style="font-size:0.95rem;">
+        <span class="speaker">Senior QA — 24.04.2026 · "Changes to Schedule Job Run"</span>
+        Everyone — I made some adjustment from job scheduler <strong>due to the changes in the Server uptime window between 8 AM – 8 PM.</strong>
+        To be avoid overlapping between multiple docker runs.
+      </div>
+      <div class="scenario-text" style="font-size:0.92rem;opacity:0.8;margin:10px auto 0;max-width:920px;text-align:left;">
+        Below the message, a clean before/after comparison:
+      </div>
+      <div class="schedule-compare">
+        <div class="schedule-card old">
+          <div class="schedule-label">▾ &nbsp;OLD &nbsp;Schedule</div>
+          <table class="cron-table">
+            <thead><tr><th>Cron</th><th>Job</th><th>UTC</th><th>MNL</th></tr></thead>
+            <tbody>
+              <tr><td>0 22 * * *</td><td>update-repos</td><td>22:00</td><td>06:00 (+1)</td></tr>
+              <tr><td>30 6 * * *</td><td>rtms tests</td><td>06:30</td><td>14:30</td></tr>
+              <tr><td>30 7 * * *</td><td>tms tests</td><td>07:30</td><td>15:30</td></tr>
+              <tr><td>0 8 * * *</td><td>rsb tests</td><td>08:00</td><td>16:00</td></tr>
+              <tr><td>0 8 * * *</td><td>fleet tests</td><td>08:00</td><td>16:00</td></tr>
+              <tr><td>0 8 * * *</td><td>aurizon tests</td><td>08:00</td><td>16:00</td></tr>
+              <tr><td>10 8 * * *</td><td>commercial</td><td>08:10</td><td>16:10</td></tr>
+              <tr><td>10 8 * * *</td><td>aoe sequential</td><td>08:10</td><td>16:10</td></tr>
+              <tr><td>0 0 * * *</td><td>ptm tests</td><td>00:00</td><td>08:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="schedule-card new">
+          <div class="schedule-label">▴ &nbsp;NEW &nbsp;Schedule</div>
+          <table class="cron-table">
+            <thead><tr><th class="missing-cell">Cron?</th><th>Job</th><th>Germany</th><th>UTC</th></tr></thead>
+            <tbody>
+              <tr><td class="missing-cell">—</td><td>update-repos</td><td>22:00</td><td>20:00</td></tr>
+              <tr><td class="missing-cell">—</td><td>rtms tests</td><td>09:30</td><td>07:30</td></tr>
+              <tr><td class="missing-cell">—</td><td>tms tests</td><td>10:30</td><td>08:30</td></tr>
+              <tr><td class="missing-cell">—</td><td>rsb tests</td><td>11:00</td><td>09:00</td></tr>
+              <tr><td class="missing-cell">—</td><td>fleet tests</td><td>11:00</td><td>09:00</td></tr>
+              <tr><td class="missing-cell">—</td><td>aurizon tests</td><td>12:00</td><td>10:00</td></tr>
+              <tr><td class="missing-cell">—</td><td>commercial</td><td>13:10</td><td>11:10</td></tr>
+              <tr><td class="missing-cell">—</td><td>aoe sequential</td><td>13:10</td><td>11:10</td></tr>
+              <tr><td class="missing-cell">—</td><td>ptm tests</td><td>09:00</td><td>07:00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="scenario-text" style="font-size:0.95rem;opacity:0.85;margin-top:12px;max-width:920px;">
+        The post looks <em>more</em> thorough than ever — three time columns instead of two,
+        clearly anchored to <strong>Germany Time</strong> for the Dutch team. Reasoning is
+        documented. Tables are aligned. <span class="c1">Job well done — Senior-level output?</span>
+      </div>
+      <div class="scenario-question" style="margin-top:16px;">
+        Look closely at both tables. <strong>What did the Senior skip — and what is missing in the NEW table itself?</strong>
+      </div>
+      <div class="q-hint">Discuss · No suggestions yet</div>
+    `
+  },
+  {
+    bg: 'bg-q1', badge: 'Topic 1 · Options',
+    html: `
+      <div class="q-badge qb-1">Choose · Which one is right?</div>
+      <div class="main-title" style="font-size:1.5rem;margin-bottom:10px;">Pick the option that reflects <span class="c1">Senior Verification Discipline</span></div>
+      <div class="subtitle" style="font-size:0.9rem;opacity:0.55;margin-bottom:4px;">There are doer-traps in here. Some sound very reasonable — only one is right.</div>
+      <div class="options-grid">
+        <div class="option-card">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">The new table is <em>more</em> thorough than the old one — Germany Time was added so the Dutch team can read it at a glance. <strong>That is exactly the kind of upgrade we want from a Senior.</strong> Nothing was skipped.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Should have <strong>asked Bart for approval</strong> before deploying — a schedule change that touches all projects needs management sign-off.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            <strong>Three verifications were skipped, plus one piece of information is suspiciously missing from the NEW table:</strong><br><br>
+            (1) The trigger ("server window 8 AM – 8 PM") was a <em>reminder</em>, not a new policy. Was it actually new?<br>
+            (2) The OLD table had a <strong>Cron</strong> column matching UTC. The NEW table <strong>has no Cron column</strong> — what timezone are the deployed cron expressions actually in? UTC? Germany? Did the Senior verify which timezone the webhook scheduler interprets?<br>
+            (3) After deploying, did anyone watch the next-day runs to confirm they actually started at the new intended times?<br>
+            A Senior QA QAs their own changes — especially when timezones are involved.
+          </div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Should have <strong>kept the OLD format</strong> (Cron + UTC + MNL) and just shifted the times. Adding a Germany Time column was over-engineering and created confusion.</div>
+        </div>
+      </div>
+      <div class="q-hint">Discuss · Vote · Defend your pick</div>
+    `
+  },
+  {
+    bg: 'bg-q1', badge: 'Topic 1 · Reveal',
+    html: `
+      <div class="q-badge qb-1">Reveal · The Leadership + QA Answer</div>
+      <div class="reveal-headline">✓ &nbsp; Only <strong>C</strong> is right. The trap was hiding in plain sight — in the <em>column that disappeared</em>.</div>
+      <div class="options-grid">
+        <div class="option-card tempting">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Doer Trap · "It Looks Thorough"</div>
+            More columns ≠ more correct. The OLD table had Cron + UTC anchored together — you could see exactly what was deployed. The NEW table dropped the Cron column and added a Germany Time column instead. It <em>looks</em> like an upgrade. It is actually the moment the answer to "what timezone is this in?" stopped being verifiable from the post.
+          </div>
+        </div>
+        <div class="option-card wrong">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-wrong">✗ Wrong</div>
+            Webhook scheduling for your domain is your decision — that is exactly what we hired a Senior for. The problem isn't that you didn't ask Bart, the problem is what you didn't verify yourself before, during, and after the change.
+          </div>
+        </div>
+        <div class="option-card correct">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-correct">✓ Correct</div>
+            <strong>Trigger · Mechanism · Outcome</strong> — three verifications, all skipped. Especially #2 (which timezone does the scheduler interpret?) and #3 (does the next-day run actually fire when you expected?). The missing Cron column in the NEW table is the visible symptom — the Senior was no longer thinking in cron, only in human times. That is when the timezone trap becomes invisible.
+          </div>
+        </div>
+        <div class="option-card tempting">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Tempting · Right instinct, wrong fix</div>
+            Keeping Cron + UTC together <em>was</em> safer — exactly because it makes the timezone explicit. But the deeper failure isn't the table format, it's that nobody verified what timezone the deployed cron expressions live in.
+          </div>
+        </div>
+      </div>
+      <div class="reveal-insight real-world">
+        <strong>🪞 Real-world note — the bug that has been live for 9 days:</strong> &nbsp;The webhook server runs on <strong>Dutch time (CEST, UTC+2 in summer)</strong> — <em>not UTC</em>.<br><br>
+        Since the 24.04 change, <strong>all test runs are starting roughly 2 hours off</strong> the schedule shown in the NEW table. That is why the dashboard has been showing odd patterns — late starts, missed completion windows, and the lowest pass-step counts of 2026. The same pattern has continued through every subsequent reschedule.<br><br>
+        I noticed the moment the 24.04 post went up — and kept it secret for today. <strong>Neither Senior caught it. Neither Senior verified the next-day runs against the table they had just published.</strong> Nine days, all projects, every weekday — undetected.<br><br>
+        That is the gap we are closing today: not just leadership, but the QA discipline of <strong>double-checking your own work</strong>. A Senior who skips that on their own change has no standing to demand it from a junior.
+      </div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // TOPIC 2 — OWNERSHIP POST-ACTION (Monday Morning, 9 AM)
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-h2', badge: 'Topic 2 of 4 · Part 2 of 2',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c2">Topic 2 · Ownership · Post-Action · 30 min</div>
+      <div class="main-title">Monday Morning, 9:00 AM</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.7);">
+        A scenario about <strong style="color:var(--rf-light);">what you do after you act</strong> —<br>
+        monitoring outcomes is half of ownership.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q2', badge: 'Topic 2 · Scenario',
+    html: `
+      <div class="q-badge qb-2">Scenario · Post-Action Ownership</div>
+      <div class="scenario-text">
+        <span class="proj-pill">PTM</span> &nbsp;<span style="opacity:0.6;font-size:0.9rem;">— continued from Topic 1</span>
+        <br><br>
+        It is now <span class="c2">today, Monday morning, 9:00 AM</span> Manila time.
+        You walked into the Hotel Admiral lobby an hour ago. You haven't checked the dashboard yet.
+        <br><br>
+        Since the 24.04 schedule change went live <strong>nine days ago</strong>, several signals have been
+        showing up in the dashboard — including: last <strong>Thursday</strong> the PTM run didn't complete on time,
+        and <strong>Friday</strong> didn't run at all (Friday was a bank holiday in Germany).
+        Pass-step counts are at the lowest level of 2026.
+        <br><br>
+        Bart will ask in the 10:00 AM standup how PTM tests went over the weekend.
+      </div>
+      <div class="scenario-question">
+        What should you <span class="c2">already</span> have done by 9:00 AM?
+      </div>
+      <div class="think-box" style="max-width:620px;">
+        <div class="row">💭&nbsp; Take 5 minutes. Be honest about your real Monday morning routine.</div>
+        <div class="row">🎯&nbsp; Heads up — this one might have <strong>more than one</strong> right answer.</div>
+      </div>
+      <div class="q-hint">Discuss · No suggestions yet</div>
+    `
+  },
+  {
+    bg: 'bg-q2', badge: 'Topic 2 · Options',
+    html: `
+      <div class="q-badge qb-2">Choose · Which one(s) is right?</div>
+      <div class="main-title" style="font-size:1.5rem;margin-bottom:10px;">Pick the option(s) that reflect <span class="c2">Post-Action Ownership</span></div>
+      <div class="subtitle" style="font-size:0.9rem;opacity:0.55;margin-bottom:6px;">More than one might be acceptable. Discuss which — and where the floor is.</div>
+      <div class="options-grid">
+        <div class="option-card">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Wait for standup at 10:00. If there is an issue, Bart or someone else will mention it. If nobody mentions it, then everything is probably fine.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Open the dashboard <strong>now</strong>. Confirm the PTM gap. Before 9:00, send Bart a short Teams message: <em>"PTM missed Thu/Fri — looks schedule-related, I'm investigating, will update before standup."</em> Walk into standup having surfaced it first. Not the full picture yet, but Bart is no longer the one discovering the problem.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">C</div>
+          <div class="opt-text"><strong>Everything in B</strong>, plus: pulled the server-side logs, identified the root cause, drafted a 1-pager with a proposed schedule fix (extend window or revert), triggered the catch-up runs in the background, and sent Bart a proactive Teams message <strong>before 9:00</strong> — fact + meaning + action + ask. Walking into standup with options, not just status.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Quietly fix the schedule before standup, trigger the catch-up runs in the background, and just hope nobody noticed the gap.</div>
+        </div>
+      </div>
+      <div class="q-hint">Discuss · Vote · Defend your pick(s)</div>
+    `
+  },
+  {
+    bg: 'bg-q2', badge: 'Topic 2 · Reveal',
+    html: `
+      <div class="q-badge qb-2">Reveal · The Leadership Answer</div>
+      <div class="reveal-headline">✓ &nbsp; Both <strong>B</strong> and <strong>C</strong> are acceptable — B is the floor, C is the gold standard. A and D fail you.</div>
+      <div class="options-grid">
+        <div class="option-card wrong">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-wrong">✗ Wrong · The Absent Owner</div>
+            "If it's important, someone will mention it" — this is exactly the pattern that brought us into this room. Test automation health is <em>your</em> domain. If Bart has to bring it up, you have already failed at O1 (Ownership) and O2 (Observation).
+          </div>
+        </div>
+        <div class="option-card correct">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-correct">✓ Correct · The Floor</div>
+            <strong>You know the state. You surfaced it first.</strong> That alone makes you a senior. The minimum bar for post-action ownership is "I checked, I told Bart, I am on it." Below that line you have failed. Above that line you have at least owned the problem — even if you don't yet have the full fix.
+          </div>
+        </div>
+        <div class="option-card correct">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-correct">✓ Also Correct · The Gold Standard</div>
+            <strong>Dashboard. Logs. 1-pager. Catch-up running. Bart messaged before 9:00 — with options.</strong> You walk into standup with the answer, not the question. This is the bar we want every Monday. On a hectic day, B is acceptable. On a normal day, C is the standard. Never less than B.
+          </div>
+        </div>
+        <div class="option-card tempting">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Doer Trap · Trust Killer</div>
+            Hiding the gap. Bart will find out — from the missing data in the next reporting cycle, or from someone else. And once that happens, your credibility takes years to rebuild. <strong>Always surface the gap yourself, with the fix attached.</strong>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-insight">
+        <strong>Leadership insight:</strong> &nbsp;An owner of test automation health doesn't <em>discover</em> on Monday morning that something broke on Thursday. The dashboard is your first browser tab. Owning a system means knowing its state at all times — and being the first to surface anomalies, not the last.
+      </div>
+      <div class="reveal-insight real-world">
+        <strong>🪞 Real-world note:</strong> &nbsp;This scenario is happening today.
+        And it is the <em>same</em> failure pattern as Topic 1: a change goes live, nobody verifies the consequence.
+        Topic 1 was about not verifying <em>before</em> the change. Topic 2 is about not verifying <em>after</em>.
+        Both gaps come from the same root: <strong>"my change is done when I clicked save."</strong>
+        It is not. It is done when you have proven, with the dashboard or the logs, that it produced the intended outcome.
+        So the real question is no longer hypothetical: <strong>did you check before 9:00 this morning?</strong>
+        If yes — great, that is the standard. If not — that is the gap we are closing today.
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // COFFEE BREAK
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-break', badge: '',
+    html: `
+      <div class="big-emoji">☕</div>
+      <div class="eyebrow" style="color:#f0c040;opacity:0.85;">Break</div>
+      <div class="main-title" style="color:#f0c040;">Coffee Break</div>
+      <div class="title-rule" style="background:#f0c040;opacity:0.4;"></div>
+      <div class="subtitle">15 minutes &nbsp;·&nbsp; Back at <strong>10:40</strong></div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // TOPIC 3 — OUTCOME COMMUNICATION (The Confluence Page Nobody Read)
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-h3', badge: 'Topic 3 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c3">Topic 3 · Communication · 40 min</div>
+      <div class="main-title">The Page Nobody Read</div>
+      <div class="title-rule"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.7);">
+        A scenario about <strong style="color:var(--good);">Outcome Communication</strong> —<br>
+        why publishing a document is not the same as changing behavior.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'Topic 3 · Scenario',
+    html: `
+      <div class="q-badge qb-3">Scenario · Real artefact · 27 April 2026</div>
+      <div class="scenario-text" style="font-size:1rem;max-width:920px;margin-bottom:6px;">
+        Six days ago — Monday <strong>27.04.2026</strong> — a Senior on the team published a thoughtful Confluence page:
+      </div>
+      <div class="quote-block green" style="font-size:0.95rem;">
+        <span class="speaker">Confluence · Space PD · 27.04.2026</span>
+        <strong>"Enhancing Test Automation Productivity Through Effective PR Management and Metrics Monitoring"</strong>
+        — well-structured, multi-chapter, with concrete recommendations and three project sub-pages
+        (<em>AOE Pull Request</em>, <em>Commercial Pull Request</em>, <em>TMS Pull Request</em>).
+      </div>
+      <div class="scenario-text" style="font-size:0.95rem;opacity:0.85;max-width:920px;margin-top:10px;">
+        The link was shared in the team's Teams channel the same Monday. <strong>Chapter 5</strong> reads:
+      </div>
+      <div class="quote-block" style="font-size:1rem;">
+        <span class="speaker">Chapter 5 · The Friday Routine</span>
+        "Instead of micromanaging daily, spend <strong>30 minutes every Friday reviewing the PR Activity Feed</strong>."
+      </div>
+      <div class="scenario-text" style="font-size:0.95rem;max-width:920px;margin-top:10px;">
+        The page was published on Monday 27.04. The page is published. The link is shared. The methodology is documented.
+        <span class="c3">In your mind, the work is done — you have given the team a great resource.</span>
+        <br><br>
+        The very first opportunity to put Chapter 5 into practice was <strong>last Friday — 01.05 — Labour Day</strong>,
+        a German bank holiday. That is also the day Bart had the entire afternoon free
+        (no Germany standups, no customer calls) and decided to <strong>open the three sub-pages himself</strong>:
+        <em>AOE Pull Request</em>, <em>Commercial Pull Request</em>, <em>TMS Pull Request</em>. Today is Sunday.
+        Workshop is tomorrow.
+      </div>
+      <div class="scenario-question">
+        <strong>What did you actually deliver — and what do you think Bart found on Friday?</strong>
+      </div>
+      <div class="q-hint">Discuss · No suggestions yet</div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'Topic 3 · Options',
+    html: `
+      <div class="q-badge qb-3">Choose · Which one is right?</div>
+      <div class="main-title" style="font-size:1.5rem;margin-bottom:10px;">Pick the option that reflects <span class="c3">real Outcome Communication</span></div>
+      <div class="subtitle" style="font-size:0.9rem;opacity:0.55;margin-bottom:4px;">Some answers feel professional and respectful — and are still wrong.</div>
+      <div class="options-grid">
+        <div class="option-card">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">The page is excellent and the link was shared. <strong>Whether colleagues follow it is their responsibility, not yours</strong> — adults don't need to be told twice. If they don't read it, that's a Bart-conversation, not a you-problem.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Should have made the page <strong>mandatory reading</strong> with a Confluence "I have read this" checkmark before anyone is allowed to merge a PR.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            A document is a deliverable. <strong>Behaviour change is the result.</strong> Publishing isn't the end — it's the start. The Senior should have:<br>
+            (1) walked through Chapter 5 <em>live</em> with each project lead in a 20–30 min session,<br>
+            (2) <strong>deliberately micromanaged the routine for the first 1–2 weeks</strong> ("show me your Friday review notes every Monday"),<br>
+            (3) sampled the AOE / Commercial / TMS PR pages on the very first Friday to see if anyone was doing it,<br>
+            (4) iterated the page based on what was actually working.<br>
+            Chapter 5's "instead of micromanaging" only applies <em>after</em> the habit exists.
+          </div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Should have re-shared the Teams link <strong>every Friday morning</strong> with a friendly nudge — repetition over time builds the habit, no need for live sessions.</div>
+        </div>
+      </div>
+      <div class="q-hint">Discuss · Vote · Defend your pick</div>
+    `
+  },
+  {
+    bg: 'bg-q3', badge: 'Topic 3 · Reveal',
+    html: `
+      <div class="q-badge qb-3">Reveal · The Leadership Answer</div>
+      <div class="reveal-headline">✓ &nbsp; Only <strong>C</strong> is right. A is the polite version of "not my problem". D feels like effort but isn't.</div>
+      <div class="options-grid">
+        <div class="option-card tempting">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Doer Trap · "I delivered the artefact"</div>
+            This is the most common Senior failure mode in our team. Producing a great document <em>feels</em> like doing the job — and it is, in the same way handing someone a recipe is "cooking dinner". A Senior owns the outcome (the team is reviewing PRs every Friday), not the artefact (the page exists).
+          </div>
+        </div>
+        <div class="option-card wrong">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-wrong">✗ Wrong</div>
+            "Mandatory reading + checkmark" is a process workaround for a leadership problem. People will click the box without reading. It also outsources accountability to a Confluence button — exactly the opposite of what we want from a Senior.
+          </div>
+        </div>
+        <div class="option-card correct">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-correct">✓ Correct</div>
+            <strong>Live walkthrough · Deliberate micromanagement for 1–2 weeks · First-Friday sampling · Iterate.</strong> The chapter title's irony is the lesson: a routine that doesn't yet exist cannot be "non-micromanaged" into existence. You build the habit through visible follow-up, then you fade your involvement.
+          </div>
+        </div>
+        <div class="option-card tempting">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Tempting · Looks like follow-up, isn't</div>
+            Re-sharing a link every Friday looks proactive. It's actually the same Teams-message-pattern as Topic 1 and Topic 2: the sender feels they have done something, no behaviour has changed. A re-shared link is not a follow-up — a check of the actual PR pages is.
+          </div>
+        </div>
+      </div>
+      <div class="reveal-insight real-world">
+        <strong>🪞 Real-world note — the audit already happened:</strong> &nbsp;Bart opened the three sub-pages
+        last Friday — <em>AOE Pull Request</em>, <em>Commercial Pull Request</em>, <em>TMS Pull Request</em> —
+        on 01.05, Labour Day, German bank holiday. The first Friday after the page went live, the first chance for
+        the routine to have happened. <strong>The result will be shared live in this room in a moment.</strong><br><br>
+        Whatever the number turns out to be, the lesson does not change: the page is genuinely good — but
+        <strong>publishing it was treated as the finish line, not the starting line</strong>. Same root cause
+        as the webhook change: <em>"My change is done when I clicked save."</em> No. It is done when the behaviour
+        has changed in the team you wrote it for. Communication is only complete when the receiver's behaviour
+        has changed.
+      </div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // TOPIC 4 — MENTORING (RTMS Junior, 2 right answers)
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-h4', badge: 'Topic 4 of 4',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c4">Topic 4 · Mentoring · 30 min</div>
+      <div class="main-title">The Junior Who Repeats</div>
+      <div class="title-rule" style="background:linear-gradient(90deg,#b39ddb,var(--am-light));"></div>
+      <div class="subtitle" style="color:rgba(255,255,255,0.7);">
+        A scenario about <strong style="color:#b39ddb;">Mentoring &amp; Steering</strong> —<br>
+        why writing a Teams message twice doesn't change behavior.
+      </div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'Topic 4 · Scenario',
+    html: `
+      <div class="q-badge qb-4">Scenario · Mentoring</div>
+      <div class="scenario-text">
+        <span class="proj-pill rtms">RTMS</span>
+        <br><br>
+        A Mid-Level QA on the RTMS automation team — joined in <strong>March</strong>, so still
+        relatively new — has just merged a flaky Playwright test to <code>main</code>
+        <span class="c4">for the third time this month</span>. The test passes locally but fails
+        ~30% of the time on the <strong>server-side run</strong>, blocking the RTMS release pipeline.
+        <br><br>
+        You already sent her a <strong>Teams message twice</strong> in the past weeks explaining
+        why this is a problem. The behavior hasn't changed. Bart is starting to ask why this
+        keeps happening on RTMS.
+      </div>
+      <div class="scenario-question">
+        What do you do <span class="c4">now</span>?
+      </div>
+      <div class="think-box" style="max-width:620px;">
+        <div class="row">💭&nbsp; Take 5 minutes. Be honest about what you would <em>actually</em> do.</div>
+        <div class="row">🤔&nbsp; Three of the answers feel like coaching. Only one actually changes behavior.</div>
+      </div>
+      <div class="q-hint">Discuss · No suggestions yet</div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'Topic 4 · Options',
+    html: `
+      <div class="q-badge qb-4">Choose · Which one is right?</div>
+      <div class="main-title" style="font-size:1.55rem;margin-bottom:12px;">Pick the option that reflects <span class="c4">real Mentoring</span></div>
+      <div class="subtitle" style="font-size:0.9rem;opacity:0.55;margin-bottom:6px;">Two of the answers look like coaching but skip the step that actually changes behavior.</div>
+      <div class="options-grid">
+        <div class="option-card">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">Send a third Teams message — this time more strongly worded, with a clear deadline, and CC Bart so she takes it seriously.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">Set up a 30-minute 1:1 with her this week (calendar invite, Teams call). Walk through the latest server-side failure together — show her how to reproduce it on the server, not just locally. Agree on a concrete rule (e.g. <em>"no RTMS test merged before it has been run successfully on the server-side environment three times in a row"</em>). Schedule a follow-up in 2 weeks to verify.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">Pair-program with her on the next RTMS Playwright test from start to finish — including the server-side run, not only the local one. Show by example what "good" looks like on this codebase. Then let her do the next one alone with you reviewing the PR.</div>
+        </div>
+        <div class="option-card">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">Just fix the test yourself this time. She is clearly not getting it, and the RTMS release is more important than her growth right now. You can address it in the next quarterly review.</div>
+        </div>
+      </div>
+      <div class="q-hint">Discuss · Vote · Defend your pick</div>
+    `
+  },
+  {
+    bg: 'bg-q4', badge: 'Topic 4 · Reveal',
+    html: `
+      <div class="q-badge qb-4">Reveal · The Leadership Answer</div>
+      <div class="reveal-headline">✓ &nbsp; Only <strong>B</strong> is right. C is a great tool — but at the wrong moment. A and D fail her.</div>
+      <div class="options-grid">
+        <div class="option-card wrong">
+          <div class="opt-letter">A</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-wrong">✗ Wrong · Definition of Insanity</div>
+            Same approach, third time, expecting a different result. A stronger tone doesn't change the cause — and CC'ing Bart turns a coaching moment into a public reprimand. That damages the relationship without fixing the behavior. Plus: it tells Bart you can't solve this yourself.
+          </div>
+        </div>
+        <div class="option-card correct">
+          <div class="opt-letter">B</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-correct">✓ Correct</div>
+            <strong>Personal contact + concrete rule + follow-up date.</strong> This is real mentoring: 1:1, specific, accountable. The rule targets the actual gap — she only validated locally, never server-side. The follow-up date is what makes it stick; without it, you are back to messages. <em>This is the step that establishes "this is serious enough to change behavior now"</em> — without it, no amount of teaching will land.
+          </div>
+        </div>
+        <div class="option-card tempting">
+          <div class="opt-letter">C</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ Tempting · Right tool, wrong sequence</div>
+            Pair-programming is excellent — but it skips the urgency step. She has already ignored two messages. Until you have a 1:1 conversation that establishes "this is serious enough to change behavior now," even a perfect pair session won't stick — she'll go back to her old pattern the moment you stop watching. <strong>Pair AFTER B, not instead of B.</strong>
+          </div>
+        </div>
+        <div class="option-card tempting">
+          <div class="opt-letter">D</div>
+          <div class="opt-text">
+            <div class="opt-verdict v-tempting">⚠ The Most Dangerous Doer Trap</div>
+            "It's faster" feels true today. But every time you fix it for her, you teach her the Senior will save her. You burn out. She stays stuck. And Bart eventually concludes: "they cannot develop people." <strong>Never the default.</strong>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-insight">
+        <strong>Leadership insight:</strong> Behavior change requires three things — <strong>personal contact</strong> (not chat), <strong>specific agreement</strong> (not "be more careful"), and <strong>accountability</strong> (a verification date). If any of those three is missing, you are not coaching, you are hoping.
+      </div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // MORNING WRAP-UP
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-framing', badge: 'Wrap-up · Morning',
+    html: `
+      <div class="eyebrow">Recap</div>
+      <div class="main-title" style="font-size:2.2rem;margin-bottom:18px;">What we learned this morning</div>
+      <div class="four-o-grid">
+        <div class="o-card o1">
+          <div class="o-letter">O1 · PRE-ACTION</div>
+          <div class="o-name">QA your assumptions</div>
+          <div class="o-desc">Verify the trigger. Verify the mechanism (timezone, dependency, scope). Three minutes saves three weeks.</div>
+        </div>
+        <div class="o-card o2">
+          <div class="o-letter">O2 · POST-ACTION</div>
+          <div class="o-name">QA your own change</div>
+          <div class="o-desc">Dashboard or logs the morning after. A change is not done when you click save — only when you have proven the outcome.</div>
+        </div>
+        <div class="o-card o4">
+          <div class="o-letter">O4 · COMMUNICATION</div>
+          <div class="o-name">Fact + meaning + action + ask</div>
+          <div class="o-desc">A Teams message is not work. It is only complete when the receiver's behavior has changed.</div>
+        </div>
+        <div class="o-card o3">
+          <div class="o-letter">O3 · MENTORING</div>
+          <div class="o-name">Contact · Agreement · Follow-up</div>
+          <div class="o-desc">Behavior change needs all three. Never solve for the junior — that's how you stay stuck.</div>
+        </div>
+      </div>
+      <div class="reveal-insight" style="margin-top:24px;">
+        <strong>The one sentence to take away:</strong> &nbsp;You were hired as a Senior because we need <em>multipliers</em>, not two extra executors. From now on, problems land on your desk before they land on mine — and they come with options, not questions.
+      </div>
+      <div class="reveal-insight real-world" style="margin-top:14px;">
+        <strong>And the second sentence:</strong> &nbsp;<em>Leadership and QA Attitude are the same muscle.</em> The same instinct that makes you check a junior's PR has to make you check your own webhook change. <strong>A Senior QA who skips verification on their own work isn't a Senior — no matter the title.</strong>
+      </div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // 30-DAY COMMITMENTS
+  // ════════════════════════════════════════════════════════
+  {
+    bg: 'bg-framing', badge: 'Wrap-up · Commitments',
+    html: `
+      <div class="eyebrow">Before lunch</div>
+      <div class="main-title" style="font-size:2.2rem;margin-bottom:14px;">Your <span class="c2">30-Day Commitments</span></div>
+      <div class="subtitle" style="font-size:1rem;max-width:680px;opacity:0.7;">
+        Each of you picks <strong>3 concrete, measurable commitments</strong> you will deliver in the next 30 days.
+        We write them down. We review them on day 30.
+      </div>
+      <ul class="commit-list" style="margin-top:22px;">
+        <li><strong>Live monitoring of TA results — throughout the day, every day.</strong> Each run is reviewed the moment it lands, not at 9:00 the next morning. <strong>Deviations</strong> (red, slow, missing) → comment in Teams immediately with what you saw, what you're checking, and the next step. <strong>Wins</strong> (clean run after a flaky stretch, a junior shipping a solid test, a regression closed) → call them out the same way. Recognition is part of leadership. The dashboard <code style="background:rgba(255,255,255,0.08);padding:2px 6px;border-radius:4px;">ta-dashboard-q1-2026</code> is your continuous awareness of the system you own — not a morning checkbox.</li>
+        <li><strong>QA your own changes — always.</strong> No webhook, cron, schedule, or framework change goes live without: (1) verifying the trigger is real, (2) verifying the mechanism (timezone, dependency, scope), (3) <em>checking the next-day result</em> to confirm the change behaved as intended. <strong>This week: re-verify the current webhook schedule actually runs at the intended UTC times — don't assume.</strong></li>
+        <li><strong>Weekly TA Health Report.</strong> Sent every Friday by 17:00 PHT to Bart on Teams, without me asking. Format: pass rate per project, flakiness count, top 3 root causes, your proposed action — for PTM, RTMS, RSB, RFMS, TMS, Customer Portal, Aurizon, AOE.</li>
+        <li><strong>Weekly 1:1 with each Mid/Junior QA</strong> in your area — 30 min, your invite, your agenda. Coaching, not status.</li>
+        <li><strong>Zero reminders from me</strong> on test automation issues. If something drops, I hear it from you first — with the fix already in motion.</li>
+        <li><strong>Your own commitment</strong> — pick one specific behavior <em>you</em> want to change. Tell me how you'll measure it.</li>
+      </ul>
+      <div class="q-hint" style="margin-top:20px;">Each of you · 3 commitments · written down · reviewed in 30 days</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // LUNCH
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-break', badge: '',
+    html: `
+      <div class="big-emoji">🍽️</div>
+      <div class="eyebrow" style="color:#f0c040;opacity:0.85;">Break</div>
+      <div class="main-title" style="color:#f0c040;">Lunch Break</div>
+      <div class="title-rule" style="background:#f0c040;opacity:0.4;"></div>
+      <div class="subtitle">30 minutes &nbsp;·&nbsp; Back at <strong>12:30</strong> for the QATA Masterplan</div>
+    `
+  },
+
+  // ════════════════════════════════════════════════════════
+  // ════════════════════════════════════════════════════════
+  // AFTERNOON BLOCK — QATA MASTERPLAN
+  // High-level strategic conversation
+  // ════════════════════════════════════════════════════════
+  // ════════════════════════════════════════════════════════
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 1 — Welcome Back · Bridge Morning → Afternoon
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-open', badge: 'Afternoon Session',
+    html: `
+      <div class="deco-line"></div>
+      <div class="eyebrow c1">12:30 → 17:00 · Afternoon Session</div>
+      <div class="main-title" style="font-size:3.2rem;">QATA Masterplan</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        From <strong style="color:var(--am-light);">how to lead</strong> (this morning)
+        &nbsp;to&nbsp;
+        <strong style="color:var(--rf-light);">what to lead</strong> (this afternoon).
+      </div>
+
+      <div class="bridge-grid">
+        <div class="bridge-card morning">
+          <div class="bc-eyebrow">This morning</div>
+          <div class="bc-title">Leadership &amp; QA attitude</div>
+          <div class="bc-body">
+            The 4 O's: Ownership + Verification, Observation, Orchestration, Outcome Communication.
+            Verifying your own change. Reading the dashboard live. Following up after publishing a page.
+            Mentoring with a date.
+            <br><br>
+            <em style="opacity:0.7;">→ The muscle.</em>
+          </div>
+        </div>
+        <div class="bridge-arrow">→</div>
+        <div class="bridge-card afternoon">
+          <div class="bc-eyebrow">This afternoon</div>
+          <div class="bc-title">Strategic canvas — 24 months</div>
+          <div class="bc-body">
+            A long-term frame for QA &amp; Test Automation across all 8 products.
+            Seven pillars, one KPI cockpit, one shared direction. The morning's muscle, applied at scale.
+            <br><br>
+            <em style="opacity:0.7;">→ The playing field.</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-insight" style="max-width:880px;margin-top:32px;">
+        <strong>Strategy without leadership = posters on a wall.</strong>
+        Leadership without strategy = motion without direction.
+        This afternoon we connect the two — together.
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 2 — Where we are · Where we need structure · Why we need you
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-open', badge: 'QATA · Where we stand',
+    html: `
+      <div class="q-badge qb-1">📍 &nbsp; Where we stand · honestly</div>
+      <div class="main-title" style="font-size:2.4rem;">Real work · real progress · still fragile structure.</div>
+      <div class="title-rule"></div>
+
+      <div class="subtitle" style="margin-bottom:8px;max-width:860px;">
+        Rail-Flow's QA Test Automation has been growing for almost two years across 8 products.
+        We have done good work — but the structure underneath it has not kept pace with the breadth.
+        Today we want to step back, look at it together, and decide where we go next.
+      </div>
+
+      <div class="story-grid-3">
+
+        <div class="story-card have">
+          <div class="sc-eyebrow">What we've built so far</div>
+          <div class="sc-title">A working foundation across 8 products</div>
+          <div class="sc-body">
+            Playwright E2E across <span class="proj-pill rtms">RTMS</span><span class="proj-pill">ITMS</span><span class="proj-pill rtms">PTM</span> and others.
+            Mobile in Appium for SCV/PTM. AI-driven test case generation via SpecQA, CodeGen, Cursor running OKR-driven in Q2.
+            RCA established. Onboarding documented. C2P workflow live.
+            <br><br>
+            <em>Two years of solid delivery. Real coverage, real value.</em>
+          </div>
+        </div>
+
+        <div class="story-card gap">
+          <div class="sc-eyebrow">Where we lack structure</div>
+          <div class="sc-title">Growth has been organic — not architected</div>
+          <div class="sc-body">
+            Most tests sit at the most expensive layer (UI E2E). The middle (API, contract, integration) is thin.
+            Test data is hand-crafted per product. Pipelines are slow and we cannot yet measure flakiness or defect-escape consistently.
+            Reporting differs per product.
+            <br><br>
+            <em>The gaps are <strong>structural</strong>, not personal. They show up because we've been adding piece-by-piece.</em>
+          </div>
+        </div>
+
+        <div class="story-card invite">
+          <div class="sc-eyebrow">Why we need you in this</div>
+          <div class="sc-title">Senior experience — at the frame, not the task</div>
+          <div class="sc-body">
+            Glenn and Ronel — between you sit nearly three decades of test automation experience across multiple companies, frameworks, and architectures.
+            That perspective is exactly what's missing from a plan written from inside the company alone.
+            <br><br>
+            <em>Today's job: <strong>shape the goals together</strong>. Push back where you see better. Take ownership where you feel it.</em>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="reveal-insight" style="max-width:920px;margin-top:24px;">
+        <strong>What you'll see in the next slide</strong> is the single most important
+        structural shift in the plan — visualised. It's the frame everything else hangs on.
+        Look at it, react honestly, tell us what's right and what's not.
+      </div>
+
+      <div class="q-hint" style="margin-top:18px;">Next slide · the picture</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 3 — Pyramid Transformation (the visual)
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-pyramid', badge: 'QATA · Today vs Q2 2028',
+    html: `
+      <div class="q-badge qb-2">📐 &nbsp; The pyramid transformation</div>
+      <div class="main-title" style="font-size:2.4rem;">From inverted ice cream to classical pyramid.</div>
+      <div class="title-rule"></div>
+
+      <div class="pyramid-compare">
+
+        <!-- TODAY -->
+        <div class="pyramid-side">
+          <div class="pyramid-label today">Today · inverted</div>
+
+          <div class="pyramid-stack">
+            <div class="pyramid-row"><div class="layer bad-mild"   style="width:55%"><span class="lname">Manual + UAT</span><span class="lpct">~25%</span></div></div>
+            <div class="pyramid-row"><div class="layer bad-strong" style="width:100%"><span class="lname">UI E2E (Playwright)</span><span class="lpct">~50%</span></div></div>
+            <div class="pyramid-row"><div class="layer warn"       style="width:30%"><span class="lname">UI Component</span><span class="lpct">~5%</span></div></div>
+            <div class="pyramid-row"><div class="layer warn"       style="width:30%"><span class="lname">API / Service</span><span class="lpct">&lt;5%</span></div></div>
+            <div class="pyramid-row"><div class="layer warn"       style="width:30%"><span class="lname">Integration / Contract</span><span class="lpct">~5%</span></div></div>
+            <div class="pyramid-row"><div class="layer neutral"    style="width:38%"><span class="lname">Unit / DB (Dev)</span><span class="lpct">~10%</span></div></div>
+          </div>
+
+          <div class="pyramid-foot bad">↑ Top-heavy · slow · flaky · expensive</div>
+        </div>
+
+        <!-- TARGET Q2 2028 -->
+        <div class="pyramid-side">
+          <div class="pyramid-label target">Q2 2028 · classical</div>
+
+          <div class="pyramid-stack">
+            <div class="pyramid-row"><div class="layer good-mild"   style="width:22%"><span class="lname">Manual / Exploratory</span><span class="lpct">~5%</span></div></div>
+            <div class="pyramid-row"><div class="layer good-mild"   style="width:32%"><span class="lname">E2E + UAT-Auto</span><span class="lpct">~10%</span></div></div>
+            <div class="pyramid-row"><div class="layer good-mild"   style="width:40%"><span class="lname">UI Component</span><span class="lpct">~10%</span></div></div>
+            <div class="pyramid-row"><div class="layer good-strong" style="width:55%"><span class="lname">API / Service&nbsp;&nbsp;★</span><span class="lpct">~20%</span></div></div>
+            <div class="pyramid-row"><div class="layer good-strong" style="width:70%"><span class="lname">Integration / Contract&nbsp;&nbsp;★</span><span class="lpct">~25%</span></div></div>
+            <div class="pyramid-row"><div class="layer neutral"     style="width:90%"><span class="lname">Unit &amp; DB (Dev-owned)</span><span class="lpct">~30%</span></div></div>
+          </div>
+
+          <div class="pyramid-foot good">↓ Broad foundation · fast · stable · scalable</div>
+        </div>
+
+      </div>
+
+      <div class="pyramid-arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-text">24 months · 7 pillars · 8 products</div>
+        <div class="arrow-line"></div>
+      </div>
+
+      <div class="q-hint" style="margin-top:18px;">★ &nbsp; The new middle: API + Integration / Contract together ~45% &nbsp;·&nbsp; today: &lt;10%</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 4 — Why this is THE shift (synthesising insight)
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-open', badge: 'QATA · Why it matters',
+    html: `
+      <div class="q-badge qb-3">💡 &nbsp; The point of all this</div>
+      <div class="main-title" style="font-size:2.4rem;">This is not an optimisation.<br>It is a re-architecting.</div>
+      <div class="title-rule"></div>
+
+      <div class="four-o-grid" style="grid-template-columns: repeat(3, 1fr); max-width:1080px; margin-top:18px;">
+        <div class="o-card o1">
+          <div class="o-letter">SHIFT 1</div>
+          <div class="o-name">Centre of gravity moves down</div>
+          <div class="o-desc">From UI E2E (50%) → the new middle: API + Integration / Contract together (~45%). Tests that today depend on a rendered page will live one or two layers lower — faster, cheaper, more stable.</div>
+        </div>
+        <div class="o-card o2">
+          <div class="o-letter">SHIFT 2</div>
+          <div class="o-name">Foundation becomes shared</div>
+          <div class="o-desc">Dev co-owns the base. Unit coverage ≥ 70%, PROVISIONERSEQ-tested explicitly, contract-tests pre-merge. Formalised in DoR / DoD.</div>
+        </div>
+        <div class="o-card o3">
+          <div class="o-letter">SHIFT 3</div>
+          <div class="o-name">QA leads, doesn't react</div>
+          <div class="o-desc">SpecQA in the spec, not after. Coverage Helper as a Quality Gate. Flaky tests in quarantine. RCA on every release. Verification, at scale.</div>
+        </div>
+      </div>
+
+      <div class="reveal-insight" style="max-width:920px;margin-top:28px;">
+        <strong>The connection back to this morning is direct:</strong>
+        every pillar of the Masterplan is a 24-month version of one of the 4 O's.
+        Verifying a webhook change is the small version of verifying a pyramid migration.
+        Reading the daily dashboard is the small version of steering the KPI cockpit.
+        Following up after a Confluence page is the small version of landing SpecQA across all 8 squads.
+        <br><br>
+        <strong style="color:var(--good);">Same muscle. Different time horizon.</strong>
+      </div>
+
+      <div class="q-hint" style="margin-top:22px;">Next slide · the seven pillars we propose to build it on</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 5 — The 7 Strategic Pillars (high-level overview)
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-open', badge: 'QATA · Seven Pillars',
+    html: `
+      <div class="q-badge qb-2">🏛 &nbsp; The seven strategic pillars</div>
+      <div class="main-title" style="font-size:2.1rem;">Seven pillars · one shared direction.</div>
+      <div class="title-rule"></div>
+
+      <div class="subtitle" style="margin-bottom:6px;max-width:940px;">
+        These are the seven workstreams we propose to organise the next 24 months around.
+        Each one closes a structural gap. Together they take us from today's reality to a stable, scalable QA architecture.
+        <strong>None of them is final yet</strong> — that's the conversation today.
+      </div>
+
+      <div class="pillars-grid">
+
+        <div class="pillar-card p1">
+          <div class="pnum">1</div>
+          <div class="pbody">
+            <div class="pname">Test Pyramid &amp; Layer Strategy</div>
+            <div class="pdesc">A shared model. Per-product migration paths. Dev co-owns the foundation via DoR / DoD.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p2">
+          <div class="pnum">2</div>
+          <div class="pbody">
+            <div class="pname">API &amp; Contract Test Layer</div>
+            <div class="pdesc">Build the missing middle. Replace APIDog with Playwright API. Contract tests for ROM, RailCube, SAP.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p3">
+          <div class="pnum">3</div>
+          <div class="pbody">
+            <div class="pname">Test Data &amp; Environments</div>
+            <div class="pdesc">Standardised data per Provisioner. Reset scripts. Self-service refresh. GDPR-clean test environments.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p4">
+          <div class="pnum">4</div>
+          <div class="pbody">
+            <div class="pname">CI/CD, Pipeline &amp; Reporting</div>
+            <div class="pdesc">Pipeline SLA ≤ 30 min. Allure on every product. MS Teams routing. Cross-browser. One source of truth.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p5">
+          <div class="pnum">5</div>
+          <div class="pbody">
+            <div class="pname">Shift-Left, SpecQA &amp; Squad Integration</div>
+            <div class="pdesc">QA in the spec, not after. SpecQA adoption ≥ 90%. Defined squad workflow from concept to UAT.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p6">
+          <div class="pnum">6</div>
+          <div class="pbody">
+            <div class="pname">Quality Engineering Excellence</div>
+            <div class="pdesc">Flaky-test quarantine. RCA on every release. Defect prevention. Structured exploratory charters.</div>
+          </div>
+        </div>
+
+        <div class="pillar-card p7 span-3">
+          <div class="pnum">7</div>
+          <div class="pbody">
+            <div class="pname">Per-Product Maturity Streams &nbsp;<span style="opacity:0.7;font-weight:500;">— the integration layer</span></div>
+            <div class="pdesc">RTMS · ITMS · PTM · RSB · RFMS · AID · CP · SCV. Each product reaches a defined maturity score over 24 months. This is where pillars 1–6 land in real product reality.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="q-hint" style="margin-top:18px;">Next slide · what we'd like to hear from you</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // QATA SLIDE 6 — Discussion opener (your input on the pillars)
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-qata-open', badge: 'QATA · Your input',
+    html: `
+      <div class="q-badge qb-3">🗣 &nbsp; Now we listen</div>
+      <div class="main-title" style="font-size:2.2rem;">Today is the conversation, not the announcement.</div>
+      <div class="title-rule"></div>
+
+      <div class="subtitle" style="margin-bottom:6px;max-width:920px;">
+        These seven pillars are working hypotheses. Before we go one level deeper — into KPIs,
+        ownership, quick wins — we want your perspective on the frame itself.
+      </div>
+
+      <div class="discuss-grid">
+
+        <div class="discuss-card">
+          <div class="dq-num">Question 1</div>
+          <div class="dq-text">
+            Of the seven pillars — which one resonates strongest with what you've seen work in your previous companies?
+          </div>
+        </div>
+
+        <div class="discuss-card">
+          <div class="dq-num">Question 2</div>
+          <div class="dq-text">
+            Which pillar feels <em>missing</em> — or wrongly framed? What would you add, split, or rename?
+          </div>
+        </div>
+
+        <div class="discuss-card">
+          <div class="dq-num">Question 3</div>
+          <div class="dq-text">
+            Where in this picture do you want to put your name behind first — as the senior who drives it?
+          </div>
+        </div>
+
+      </div>
+
+      <div class="reveal-insight" style="max-width:920px;margin-top:26px;">
+        <strong>What happens after this discussion:</strong> if the seven pillars hold up,
+        we go one level deeper together — the KPI cockpit (what we measure), pillar ownership
+        (who drives what), and the quick wins for the next 6 weeks. <strong>If they don't hold up,
+        we re-shape them now</strong>, before any of it becomes a plan on Confluence that nobody owns.
+        <br><br>
+        <span style="color:var(--good);"><strong>Your experience is the input. Today.</strong></span>
+      </div>
+
+      <div class="q-hint" style="margin-top:18px;">Pause here · open the floor</div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // EVENING — DINNER SNACKS
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="big-emoji">🥂</div>
+      <div class="eyebrow">17:00 · Wind-down</div>
+      <div class="main-title">Dinner &amp; Reflect</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        Light dinner snacks served in the<br>
+        <strong style="color:var(--am-light);">Executive Lounge</strong> — courtesy of Hotel Admiral MGallery.
+      </div>
+      <div class="think-box" style="margin-top:30px;max-width:560px;">
+        <div class="row">🗣️&nbsp; Informal time — questions, follow-ups, anything still on your mind</div>
+        <div class="row">📝&nbsp; Last chance to refine your 30-day commitments</div>
+        <div class="row">🤝&nbsp; Thank you for the energy today</div>
+      </div>
+    `
+  },
+
+  // ────────────────────────────────────────────────────────
+  // CLOSING
+  // ────────────────────────────────────────────────────────
+  {
+    bg: 'bg-welcome', badge: '',
+    html: `
+      <div class="big-emoji">🙏</div>
+      <div class="main-title">Salamat!</div>
+      <div class="title-rule"></div>
+      <div class="subtitle">
+        Great work today, Glenn and Ronel.<br>
+        See you back at the desk on Tuesday — as Owners.<br>
+        <span style="opacity:0.45;">Senior QA Leadership Workshop · Manila · 2026</span>
+      </div>
+      <div class="tag-strip">
+        <div class="tag tag-rf">Rail-Flow GmbH</div>
+        <div class="tag tag-am">Amihan Solutions</div>
+      </div>
+    `
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+let current = 0;
+let animating = false;
+
+function renderSlide(idx) {
+  if (animating) return;
+  animating = true;
+
+  const container = document.getElementById('slidesContainer');
+  const total = slides.length;
+  const s = slides[idx];
+
+  const old = container.querySelector('.slide.active');
+  if (old) {
+    old.classList.add('exit');
+    old.classList.remove('active');
+    setTimeout(() => { if (old.parentNode) old.remove(); }, 380);
+  }
+
+  const el = document.createElement('div');
+  el.className = `slide ${s.bg}`;
+  el.innerHTML = s.html;
+  container.appendChild(el);
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('active');
+    animating = false;
+  }));
+
+  const pct = ((idx + 1) / total * 100).toFixed(1);
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('slideCounter').textContent = `${idx + 1} / ${total}`;
+  document.getElementById('activityBadge').textContent = s.badge || '';
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === total - 1;
+}
+
+function go(dir) {
+  const next = current + dir;
+  if (next < 0 || next >= slides.length || animating) return;
+  current = next;
+  renderSlide(current);
+}
+
+document.addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', ' '].includes(e.key)) { e.preventDefault(); go(1); }
+  if (['ArrowLeft', 'ArrowUp'].includes(e.key))           { e.preventDefault(); go(-1); }
+});
+
+renderSlide(0);
+</script>
+</body>
+</html>
